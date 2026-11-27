@@ -223,11 +223,23 @@ export async function getRecentPseudos(limit = 50): Promise<string[]> {
 // Communes : même source que l'app (API HaitiScope), changent rarement.
 export async function getCommuneNames(): Promise<Record<string, string>> {
   "use cache";
-  cacheLife("days");
-  const res = await fetch("https://api.haitiscope.com/api/v1/konbit/communes");
-  if (!res.ok) return {};
-  const list = (await res.json()) as { slug: string; name: string }[];
-  return Object.fromEntries(list.map((c) => [c.slug, c.name]));
+  // L'API HaitiScope peut être indisponible (panne, certificat expiré) : la
+  // page ne doit pas planter pour autant. En cas d'échec, liste vide (les
+  // pages affichent alors le code de la commune) gardée quelques minutes
+  // seulement, pour se rétablir dès que l'API revient.
+  try {
+    const res = await fetch("https://api.haitiscope.com/api/v1/konbit/communes", {
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const list = (await res.json()) as { slug: string; name: string }[];
+    cacheLife("days");
+    return Object.fromEntries(list.map((c) => [c.slug, c.name]));
+  } catch (error) {
+    console.error("getCommuneNames:", error);
+    cacheLife("minutes");
+    return {};
+  }
 }
 
 // ─── Fiches business ───────────────────────────────────────────────────────
