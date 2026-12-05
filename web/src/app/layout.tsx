@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { THEME_SCRIPT } from "@/components/theme/theme";
 import Toaster from "@/components/Toaster";
+import { KEYWORDS, SITE_NAME } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -13,15 +14,25 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+// Titres et descriptions en kreyòl avec les mots que les gens tapent aussi en
+// français (« konbit », « Haïti », « diaspora ») ; détails dans lib/seo.ts.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "Konbit 509 – Aplikasyon kominote ayisyen an",
+    default: "Konbit 509 – Ann fè konbit ansanm an Ayiti | Konbit Haïti",
     template: "%s · Konbit 509",
   },
   description:
-    "Pataje lide, pwojè ak diskisyon ak kominote ayisyen an, an Ayiti kou nan dyaspora a. Gratis, an kreyòl ak an fransè.",
-  openGraph: { siteName: "Konbit 509", locale: "ht_HT", type: "website" },
+    "Konbit 509, aplikasyon kominote ayisyen an : lanse yon konbit, rasanble moun pou aji ansanm an Ayiti kou nan dyaspora a, jwenn biznis ayisyen. Gratis, an kreyòl ak an fransè.",
+  keywords: KEYWORDS,
+  openGraph: {
+    siteName: SITE_NAME,
+    locale: "ht_HT",
+    alternateLocale: ["fr_FR", "fr_HT"],
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

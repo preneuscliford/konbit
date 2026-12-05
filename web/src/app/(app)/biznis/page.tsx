@@ -11,9 +11,9 @@ import { BUSINESS_CATEGORIES, categoryLabel, isCategory } from "@/lib/business";
 import { getBusinesses, getCommuneNames } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Biznis yo",
+  title: "Biznis ayisyen – Anyè antrepriz an Ayiti",
   description:
-    "Biznis ayisyen yo sou Konbit 509 : manje, komès, sèvis, fòmasyon… Kontak dirèk ak katalòg, pa komin.",
+    "Biznis ayisyen yo sou Konbit 509 : manje, komès, sèvis, fòmasyon, teknoloji… Kontak dirèk, WhatsApp ak katalòg, pa komin. Annuaire des entreprises haïtiennes.",
   alternates: { canonical: "/biznis" },
 };
 

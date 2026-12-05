@@ -10,6 +10,13 @@ export const SITE_URL = (
 ).replace(/\/$/, "");
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.cliford.konbit";
+
+// Lien Play Store marqué pour la Play Console (Acquisition) : on voit combien
+// d'installations viennent du site, et de quel endroit (campaign).
+export function playStoreLink(campaign = "site"): string {
+  const referrer = `utm_source=konbit509.app&utm_medium=web&utm_campaign=${campaign}`;
+  return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(referrer)}`;
+}
 export const LEGAL = {
   terms: "/kondisyon",
   privacy: "/konfidansyalite",

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import KonbitDetail from "@/components/feed/KonbitDetail";
+import AppPromo from "@/components/AppPromo";
+import JsonLd from "@/components/seo/JsonLd";
 import PageHeader from "@/components/shell/PageHeader";
 import { KonbitSkeleton } from "@/components/Skeleton";
 import {
@@ -12,6 +14,7 @@ import {
   mediaUrl,
 } from "@/lib/data";
 import { formatKonbitRange } from "@/lib/konbit-time";
+import { konbitJsonLd, placeLabel } from "@/lib/seo";
 import { displayName, excerpt } from "@/lib/site";
 
 // Quelques konbits récents sont générés au build ; les autres à la première
@@ -30,19 +33,23 @@ export async function generateMetadata({
 }: PageProps<"/k/[id]">): Promise<Metadata> {
   const id = parseId((await params).id);
   const k = id ? await getKonbit(id) : null;
-  if (!k) return { title: "Konbit pa jwenn" };
+  if (!k) return { title: "Konbit pa jwenn", robots: { index: false } };
   const author = displayName(k.author_name, k.author_pseudo);
   const image = k.media.find((m) => m.type === "image");
-  // Konbit (action collective) : son nom, ses dates et son lieu.
+  const communes = await getCommuneNames();
+  const where = communes[k.commune_slug] ?? k.commune_slug;
+  const place = placeLabel(k.commune_slug, where);
+  // Konbit (action collective) : son nom, son lieu et ses dates, avec
+  // « Ayiti » pour les recherches du type « konbit Okap », « konbit Haïti ».
   const isKonbit = k.kind === "konbit" && k.title && k.starts_at && k.ends_at;
   const when = isKonbit ? formatKonbitRange(k.starts_at!, k.ends_at!) : "";
   const description = isKonbit
-    ? excerpt(`${when}. ${k.body}`)
-    : excerpt(k.body);
+    ? excerpt(`Konbit nan ${place} · ${when}. ${k.body}`)
+    : excerpt(`${place} · ${k.body}`);
   return {
     title: isKonbit
-      ? `${k.title} · Konbit`
-      : `${author} : ${excerpt(k.body, 60)}`,
+      ? `${k.title} – Konbit nan ${place}`
+      : `${excerpt(k.body, 60)} – ${author}, ${place}`,
     description,
     alternates: { canonical: `/k/${k.id}` },
     openGraph: {
@@ -57,7 +64,7 @@ export async function generateMetadata({
               height: image.height,
             },
           ]
-        : undefined,
+        : ["/opengraph-image"],
     },
   };
 }
@@ -88,11 +95,19 @@ async function KonbitView({
     getCommuneNames(),
   ]);
 
+  const communeName = communes[k.commune_slug] ?? k.commune_slug;
   return (
-    <KonbitDetail
-      konbit={k}
-      communeName={communes[k.commune_slug] ?? k.commune_slug}
-      replies={replies}
-    />
+    <>
+      <JsonLd data={konbitJsonLd(k, communeName)} />
+      <KonbitDetail konbit={k} communeName={communeName} replies={replies} />
+      <AppPromo
+        campaign="konbit-page"
+        text={
+          k.kind === "konbit"
+            ? "Rejwenn konbit sa a sou telefòn ou epi resevwa mesaj òganizatè a."
+            : "Reponn, swiv kominote a epi resevwa notifikasyon sou telefòn ou."
+        }
+      />
+    </>
   );
 }

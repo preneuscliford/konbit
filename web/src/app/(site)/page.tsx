@@ -1,10 +1,34 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import KonbitCard from "@/components/KonbitCard";
 import { AppButton } from "@/components/SiteChrome";
 import { KonbitSkeleton } from "@/components/Skeleton";
+import JsonLd from "@/components/seo/JsonLd";
 import { getCommuneNames, getRecentKonbits } from "@/lib/data";
+import { siteJsonLd } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+// « Kisa yon konbit ye ? » : répond à la recherche générale « konbit » (la
+// tradition haïtienne du travail collectif), en kreyòl puis en français.
+const FAQ = [
+  {
+    q: "Kisa yon konbit ye ?",
+    a: "Konbit se yon tradisyon ayisyen kote vwazen, fanmi ak zanmi met tèt ansanm pou fè yon travay pou tout moun : travay latè, bati yon kay, netwaye yon katye, plante pye bwa. Chak moun pote fòs li, epi tout moun benefisye. Sou Konbit 509, ou ka lanse yon konbit ak yon dat, yon kote ak kantite moun ou bezwen, epi moun yo di « Mwen ladan ».",
+  },
+  {
+    q: "Qu'est-ce qu'un konbit (kombit, coumbite) en Haïti ?",
+    a: "Le konbit est une tradition haïtienne d'entraide : voisins, familles et amis s'unissent pour un travail collectif, aux champs, pour construire une maison, nettoyer un quartier ou reboiser. Konbit 509 transpose cette tradition en ligne : lancez une action communautaire en Haïti ou dans la diaspora, avec date, lieu et nombre de participants, et rassemblez des bénévoles.",
+  },
+  {
+    q: "Ki sa m ka jwenn sou Konbit 509 ?",
+    a: "Konbit ak pwojè kominote a nan tout komin peyi a, biznis ayisyen ak katalòg yo, enfo jodi a (to dola, tan an) ak yon kat konfli an Ayiti ak sous laprès. Tout gratis, an kreyòl ak an fransè, sou entènèt ak sou Android.",
+  },
+];
 
 // Accueil : Konbit 509 présenté simplement comme l'app communautaire ayisyen.
 // (Le message « visibilité des business » viendra plus tard, pour les
@@ -91,6 +115,7 @@ function Phone({
 export default function Home() {
   return (
     <>
+      <JsonLd data={siteJsonLd()} />
       {/* Héros */}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand to-[#0b1238] text-white">
         <div
@@ -183,6 +208,35 @@ export default function Home() {
             ))}
           </ol>
         </div>
+      </section>
+
+      {/* Qu'est-ce qu'un konbit ? */}
+      <section
+        id="kisa-konbit"
+        className="mx-auto max-w-3xl scroll-mt-20 px-4 py-16 sm:px-6 md:py-20"
+      >
+        <h2 className="text-center text-3xl font-extrabold tracking-tight text-stone-900">
+          Konbit : yon tradisyon ayisyen
+        </h2>
+        <div className="mt-8 space-y-6">
+          {FAQ.map((f) => (
+            <div key={f.q}>
+              <h3 className="text-lg font-bold text-stone-900">{f.q}</h3>
+              <p className="mt-2 leading-relaxed text-stone-600">{f.a}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold">
+          <Link href="/konbit" className="text-brand hover:underline">
+            Konbit an Ayiti →
+          </Link>
+          <Link href="/biznis" className="text-brand hover:underline">
+            Biznis ayisyen →
+          </Link>
+          <Link href="/kat/fr" className="text-brand hover:underline">
+            Carte du conflit en Haïti →
+          </Link>
+        </p>
       </section>
 
       {/* Derniers konbits */}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import AccountMenu from "@/components/auth/AccountMenu";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import { MapIcon } from "@/components/Icons";
-import { LEGAL, PLAY_STORE_URL } from "@/lib/site";
+import { LEGAL, playStoreLink } from "@/lib/site";
 
 export function Logo() {
   return (
@@ -66,13 +66,15 @@ export function Header() {
 export function AppButton({
   small = false,
   light = false,
+  campaign = "site",
 }: {
   small?: boolean;
   light?: boolean;
+  campaign?: string;
 }) {
   return (
     <a
-      href={PLAY_STORE_URL}
+      href={playStoreLink(campaign)}
       className={`inline-flex items-center gap-2 rounded-full font-bold transition hover:-translate-y-0.5 ${
         light
           ? "bg-white text-brand shadow-lg shadow-black/10"
@@ -115,6 +117,11 @@ export function Footer() {
               <Link href="/kat" className="hover:text-brand">
                 Map
               </Link>
+            </li>
+            <li>
+              <a href={playStoreLink("footer")} className="hover:text-brand">
+                Aplikasyon an sou Google Play
+              </a>
             </li>
             <li>
               <a

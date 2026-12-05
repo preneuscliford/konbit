@@ -18,7 +18,7 @@ import {
   getCommuneNames,
   getProfileById,
 } from "@/lib/data";
-import { displayName, excerpt } from "@/lib/site";
+import { SITE_URL, displayName, excerpt } from "@/lib/site";
 import { mediaUrl } from "@/lib/storage";
 
 export async function generateStaticParams() {
@@ -37,10 +37,10 @@ export async function generateMetadata({
   const where = communes[b.commune_slug] ?? b.commune_slug;
   const description = b.description
     ? excerpt(b.description)
-    : `${b.name} · ${categoryLabel(b.category)} nan ${where}. Kontak ak katalòg sou Konbit 509.`;
+    : `${b.name} · ${categoryLabel(b.category)} nan ${where}, Ayiti. Kontak, WhatsApp ak katalòg sou Konbit 509.`;
   const image = b.cover_path ?? b.logo_path;
   return {
-    title: `${b.name} · ${categoryLabel(b.category)}, ${where}`,
+    title: `${b.name} – ${categoryLabel(b.category)}, ${where} (Ayiti)`,
     description,
     alternates: { canonical: `/b/${b.slug}` },
     openGraph: {
@@ -94,7 +94,28 @@ async function BusinessView({
     image: b.logo_path ? mediaUrl(b.logo_path) : undefined,
     telephone: b.phone ?? b.whatsapp ?? undefined,
     email: b.email ?? undefined,
-    url: b.website ?? undefined,
+    url: `${SITE_URL}/b/${b.slug}`,
+    sameAs: b.website ? [b.website] : undefined,
+    openingHours: b.hours ?? undefined,
+    areaServed: where,
+    // Katalòg : articles avec prix quand il y en a un.
+    hasOfferCatalog: items.length
+      ? {
+          "@type": "OfferCatalog",
+          name: `Katalòg ${b.name}`,
+          itemListElement: items.map((item) => ({
+            "@type": "Offer",
+            url: `${SITE_URL}/b/${b.slug}/atik/${item.id}`,
+            price: item.price ?? undefined,
+            priceCurrency: item.price !== null ? item.currency : undefined,
+            itemOffered: {
+              "@type": item.kind === "service" ? "Service" : "Product",
+              name: item.name,
+              description: item.description ?? undefined,
+            },
+          })),
+        }
+      : undefined,
     address: {
       "@type": "PostalAddress",
       streetAddress: b.address ?? undefined,
