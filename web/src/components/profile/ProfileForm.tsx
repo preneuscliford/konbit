@@ -118,6 +118,7 @@ function Form({
           ? businessErrorMessage(err)
           : (authErrorMessage(err) ?? null),
       );
+    } finally {
       setBusy(false);
     }
   }

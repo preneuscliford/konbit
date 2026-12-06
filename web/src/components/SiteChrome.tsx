@@ -3,7 +3,7 @@ import Link from "next/link";
 import AccountMenu from "@/components/auth/AccountMenu";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import { MapIcon } from "@/components/Icons";
-import { LEGAL, PLAY_STORE_URL } from "@/lib/site";
+import { LEGAL, playStoreLink } from "@/lib/site";
 
 export function Logo() {
   return (
@@ -16,7 +16,8 @@ export function Logo() {
         priority
         className="h-[34px] w-9 object-contain"
       />
-      <span className="text-lg font-extrabold tracking-tight text-brand">
+      {/* Téléphone : le logo seul, pour laisser la place au bouton « Konbit yo ». */}
+      <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-brand max-sm:sr-only">
         Konbit 509
       </span>
     </Link>
@@ -43,7 +44,14 @@ export function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Téléphone et tablette : le menu est masqué, la carte garde un accès direct. */}
+          {/* Téléphone et tablette : le menu est masqué ; « Konbit yo » (la page
+              que les visiteurs cherchent) et la carte restent en accès direct. */}
+          <Link
+            href="/konbit"
+            className="whitespace-nowrap rounded-full bg-brand px-3.5 py-1.5 text-sm font-bold text-white hover:opacity-90 md:hidden"
+          >
+            Konbit yo
+          </Link>
           <Link
             href="/kat"
             aria-label="Map"
@@ -66,13 +74,15 @@ export function Header() {
 export function AppButton({
   small = false,
   light = false,
+  campaign = "site",
 }: {
   small?: boolean;
   light?: boolean;
+  campaign?: string;
 }) {
   return (
     <a
-      href={PLAY_STORE_URL}
+      href={playStoreLink(campaign)}
       className={`inline-flex items-center gap-2 rounded-full font-bold transition hover:-translate-y-0.5 ${
         light
           ? "bg-white text-brand shadow-lg shadow-black/10"
@@ -115,6 +125,11 @@ export function Footer() {
               <Link href="/kat" className="hover:text-brand">
                 Map
               </Link>
+            </li>
+            <li>
+              <a href={playStoreLink("footer")} className="hover:text-brand">
+                Aplikasyon an sou Google Play
+              </a>
             </li>
             <li>
               <a

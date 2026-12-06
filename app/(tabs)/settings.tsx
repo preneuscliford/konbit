@@ -1,7 +1,8 @@
 import React from "react";
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { Activity, Check, ChevronRight, LogOut, ShieldCheck, UserRound, UserX } from "lucide-react-native";
 import Colors from "@/constants/Colors";
@@ -10,6 +11,12 @@ import { Text } from "@/components/ui/Text";
 import { usePendingCount } from "@/hooks/useAdmin";
 import { useAuth } from "@/lib/auth";
 import { LANGUAGES, useI18n } from "@/lib/i18n";
+import {
+  DEFAULT_PREFS,
+  fetchNotificationPrefs,
+  saveNotificationPrefs,
+  type NotificationPrefs,
+} from "@/lib/notificationPrefs";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/legal";
 import { readThemeChoice, setThemeChoice, type ThemeChoice } from "@/lib/theme";
 
@@ -73,6 +80,8 @@ export default function SettingsScreen() {
             </Pressable>
           ))}
         </View>
+
+        {userId && profile?.pseudo && <DailyNotifications userId={userId} />}
 
         <Text style={styles.section}>{t("App.settings.account")}</Text>
         <View style={styles.card}>
@@ -180,6 +189,52 @@ export default function SettingsScreen() {
         </Text>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+// Notifications du jour : publication du moment (midi, soir) et gourde (matin).
+function DailyNotifications({ userId }: { userId: string }) {
+  const { t } = useI18n();
+  const queryClient = useQueryClient();
+  const key = ["notificationPrefs", userId];
+  const prefs = useQuery({ queryKey: key, queryFn: () => fetchNotificationPrefs(userId) });
+  const save = useMutation({
+    mutationFn: (next: NotificationPrefs) => saveNotificationPrefs(userId, next),
+    onMutate: (next) => {
+      const previous = queryClient.getQueryData<NotificationPrefs>(key);
+      queryClient.setQueryData(key, next);
+      return { previous };
+    },
+    onError: (_e, _next, context) => queryClient.setQueryData(key, context?.previous),
+  });
+  const current = prefs.data ?? DEFAULT_PREFS;
+  const rows: { field: keyof NotificationPrefs; label: string; sub: string }[] = [
+    { field: "trending", label: t("App.settings.notifTrending"), sub: t("App.settings.notifTrendingSub") },
+    { field: "daily_rate", label: t("App.settings.notifRate"), sub: t("App.settings.notifRateSub") },
+  ];
+
+  return (
+    <>
+      <Text style={styles.section}>{t("App.settings.notifications")}</Text>
+      <View style={styles.card}>
+        {rows.map((row, i) => (
+          <View key={row.field} style={[styles.row, i > 0 && styles.rowBorder]}>
+            <View style={styles.rowMain}>
+              <Text style={styles.rowText}>{row.label}</Text>
+              <Text style={styles.rowSub}>{row.sub}</Text>
+            </View>
+            <Switch
+              value={current[row.field]}
+              disabled={prefs.isLoading}
+              onValueChange={(on) => save.mutate({ ...current, [row.field]: on })}
+              trackColor={{ true: Colors.primary, false: Colors.border }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel={row.label}
+            />
+          </View>
+        ))}
+      </View>
+    </>
   );
 }
 

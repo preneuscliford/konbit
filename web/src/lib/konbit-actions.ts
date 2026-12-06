@@ -1,5 +1,12 @@
 import type { FeedBusiness } from "./business";
 import type { Konbit, KonbitImage } from "./data";
+import {
+  ARTICLE_FIELDS,
+  attachArticles,
+  type Article,
+  type ArticleBlock,
+  type ArticleImage,
+} from "./article";
 import { getSupabase } from "./supabase/client";
 
 // Lectures et actions du fil côté navigateur, avec la session de l'utilisateur
@@ -36,6 +43,7 @@ type ErrorCode =
   | "ended"
   | "members_only"
   | "invalid_dates"
+  | "invalid_article"
   | "failed";
 
 export const KONBIT_ERRORS: Record<ErrorCode, string> = {
@@ -49,6 +57,8 @@ export const KONBIT_ERRORS: Record<ErrorCode, string> = {
   members_only:
     "Se moun ki nan konbit la sèlman ki ka ekri la a. Rejwenn li anvan.",
   invalid_dates: "Dat yo pa bon. Tcheke dat kòmansman an ak dire a.",
+  invalid_article:
+    "Atik la pa ka pibliye konsa : tcheke tit la, longè tèks la ak foto yo.",
   failed: "Gen yon erè. Eseye ankò.",
 };
 
@@ -79,6 +89,9 @@ function toKonbitError(
   ) {
     return new KonbitError("members_only");
   }
+  // Contraintes de konbit_articles (blocs, titre, couverture, adresse).
+  if (error?.code === "23514")
+    return new KonbitError("invalid_article");
   if (message.includes("Failed to fetch")) return new KonbitError("offline");
   if (error?.code === "23505") return new KonbitError("already_done");
   if (error?.code === "42501") return new KonbitError("not_allowed");
@@ -101,7 +114,7 @@ export async function fetchFeedPage(
     ...(authorId ? { only_author: authorId } : {}),
   });
   if (error) throw toKonbitError(error);
-  return (data ?? []) as Konbit[];
+  return attachArticles(getSupabase(), (data ?? []) as Konbit[]);
 }
 
 // Ce que l'utilisateur a déjà fait sur ces konbits (pages rendues par le
@@ -352,12 +365,24 @@ export async function setParticipation(
 // Supprime aussi les photos : sinon elles resteraient en ligne.
 export async function deleteKonbit(id: number, media: KonbitImage[] = []) {
   const supabase = getSupabase();
+  // Photos de l’article éventuel, lues avant que la suppression ne l’emporte.
+  const { data: article } = await supabase
+    .from("konbit_articles")
+    .select("cover, blocks")
+    .eq("konbit_id", id)
+    .maybeSingle();
+  const paths = media.map((m) => m.path);
+  if (article) {
+    if (article.cover?.path) paths.push(article.cover.path as string);
+    for (const b of (article.blocks ?? []) as { type: string; path?: string }[])
+      if (b.type === "img" && b.path) paths.push(b.path);
+  }
   const { error } = await supabase.from("konbits").delete().eq("id", id);
   if (error) throw toKonbitError(error);
-  if (media.length > 0) {
+  if (paths.length > 0) {
     await supabase.storage
       .from("konbit-media")
-      .remove(media.map((m) => m.path))
+      .remove(paths)
       .catch(() => {});
   }
 }
@@ -406,6 +431,52 @@ export async function createKonbit(input: NewKonbit): Promise<number> {
     .single();
   if (error) throw toKonbitError(error);
   return data.id as number;
+}
+
+// ─── Atik ──────────────────────────────────────────────────────────────────
+
+export interface ArticleInput {
+  title: string;
+  cover: ArticleImage | null;
+  blocks: ArticleBlock[];
+}
+
+// Le post (résumé) et l’article en une seule transaction (publish_article).
+export async function publishArticle(
+  input: ArticleInput & { slug: string; summary: string; commune_slug: string },
+): Promise<number> {
+  const { data, error } = await getSupabase().rpc("publish_article", {
+    summary: input.summary,
+    commune: input.commune_slug,
+    article_slug: input.slug,
+    article_title: input.title,
+    article_cover: input.cover,
+    article_blocks: input.blocks,
+  });
+  if (error) throw toKonbitError(error);
+  return data as number;
+}
+
+// Modifier : titre, couverture et texte (l’adresse et le résumé restent).
+export async function updateArticle(konbitId: number, input: ArticleInput) {
+  const { data, error } = await getSupabase()
+    .from("konbit_articles")
+    .update({ title: input.title, cover: input.cover, blocks: input.blocks })
+    .eq("konbit_id", konbitId)
+    .select("konbit_id");
+  if (error) throw toKonbitError(error);
+  if (!data?.length) throw new KonbitError("failed");
+}
+
+// Article à modifier, lu avec la session de l’auteur.
+export async function fetchArticle(konbitId: number): Promise<Article | null> {
+  const { data, error } = await getSupabase()
+    .from("konbit_articles")
+    .select(`${ARTICLE_FIELDS}, author_id`)
+    .eq("konbit_id", konbitId)
+    .maybeSingle();
+  if (error) throw toKonbitError(error);
+  return data as (Article & { author_id: string }) | null;
 }
 
 // ─── Messages et réponses dans un konbit ───────────────────────────────────

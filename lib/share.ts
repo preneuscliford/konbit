@@ -9,6 +9,8 @@ import { formatKonbitRange } from "./konbitTime";
 export const SITE_URL = "https://konbit509.app";
 
 export const konbitLink = (id: number) => `${SITE_URL}/k/${id}`;
+// Article : la page de lecture du site (titre lisible dans l'adresse).
+export const articleLink = (id: number, slug: string) => `${SITE_URL}/atik/${slug}-${id}`;
 export const businessLink = (slug: string) => `${SITE_URL}/b/${slug}`;
 export const profileLink = (pseudo: string) => `${SITE_URL}/u/${pseudo}`;
 
@@ -24,6 +26,9 @@ async function share(message: string) {
 // Konbit : nom, dates et appel à rejoindre ; pòs : début du texte.
 export function shareKonbit(k: Konbit, t: Translate, language: Language) {
   const link = konbitLink(k.id);
+  if (k.article) {
+    return share(`${k.article.title}\n\n${excerpt(k.body)}\n${articleLink(k.id, k.article.slug)}`);
+  }
   if (k.kind === "konbit" && k.title) {
     const when = k.starts_at && k.ends_at ? `\n🗓 ${formatKonbitRange(k.starts_at, k.ends_at, language)}` : "";
     return share(`${t("App.share.konbit", { title: k.title })}${when}\n${link}`);

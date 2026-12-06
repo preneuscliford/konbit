@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ArticleCard from "@/components/article/ArticleCard";
 import Avatar from "@/components/Avatar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -18,6 +19,7 @@ import {
 import Lightbox from "@/components/media/Lightbox";
 import { toast } from "@/components/Toaster";
 import type { Konbit } from "@/lib/data";
+import { articleHref } from "@/lib/article";
 import { isPlainRepost, originalAsKonbit } from "@/lib/repost";
 import {
   ABUSE_REASONS,
@@ -130,7 +132,8 @@ function KonbitPostBody({
 
   const name = displayName(k.author_name, k.author_pseudo);
   const images = k.media.filter((m) => m.type === "image").slice(0, 2);
-  const href = `/k/${k.id}`;
+  // Post avec article : on ouvre (et on partage) la page de lecture.
+  const href = k.article ? articleHref(k.id, k.article.slug) : `/k/${k.id}`;
   const isMine = !!userId && k.author_id === userId;
   // Konbit = action collective ; « Mwen ladan » existe aussi sur les anciennes
   // idées et anciens projets, jamais sur un simple message.
@@ -223,7 +226,10 @@ function KonbitPostBody({
     const url = `${window.location.origin}${href}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: `Konbit pa ${name}`, url });
+        await navigator.share({
+          title: k.article?.title ?? `Konbit pa ${name}`,
+          url,
+        });
       } else {
         await navigator.clipboard.writeText(url);
         toast("Lyen an kopye.");
@@ -340,6 +346,9 @@ function KonbitPostBody({
                 mode={menu}
                 up={menuUp}
                 isMine={isMine}
+                editHref={
+                  isMine && k.article ? `/lanse/atik?modifye=${k.id}` : undefined
+                }
                 onClose={() => setMenu("closed")}
                 onDelete={remove}
                 onAskReport={() => requireAccount(() => setMenu("report"))}
@@ -373,15 +382,23 @@ function KonbitPostBody({
                 </span>
               )}
             </p>
-            <p
-              className={`mt-1.5 whitespace-pre-line break-words text-stone-900 ${
-                full
-                  ? "text-[17px] leading-relaxed"
-                  : "text-[15px] leading-normal"
-              }`}
-            >
-              {k.body}
-            </p>
+            {/* Article : la carte « Li plis » dans le fil ; sur sa page de
+                lecture, le texte est déjà au-dessus. */}
+            {k.article ? (
+              !full && (
+                <ArticleCard id={k.id} article={k.article} summary={k.body} />
+              )
+            ) : (
+              <p
+                className={`mt-1.5 whitespace-pre-line break-words text-stone-900 ${
+                  full
+                    ? "text-[17px] leading-relaxed"
+                    : "text-[15px] leading-normal"
+                }`}
+              >
+                {k.body}
+              </p>
+            )}
             {k.is_repost &&
               (k.business_id ? (
                 <QuotedBusiness business={k.business ?? null} />
@@ -574,6 +591,7 @@ function PostMenu({
   mode,
   up,
   isMine,
+  editHref,
   onClose,
   onDelete,
   onAskReport,
@@ -582,6 +600,7 @@ function PostMenu({
   mode: "menu" | "report";
   up: boolean;
   isMine: boolean;
+  editHref?: string;
   onClose: () => void;
   onDelete: () => void;
   onAskReport: () => void;
@@ -615,14 +634,25 @@ function PostMenu({
     >
       {mode === "menu" ? (
         isMine ? (
-          <button
-            type="button"
-            role="menuitem"
-            onClick={onDelete}
-            className={`${item} text-brand-red`}
-          >
-            Efase konbit la
-          </button>
+          <>
+            {editHref && (
+              <Link
+                href={editHref}
+                role="menuitem"
+                className={`${item} text-stone-800`}
+              >
+                Modifye atik la
+              </Link>
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={onDelete}
+              className={`${item} text-brand-red`}
+            >
+              {editHref ? "Efase atik la" : "Efase konbit la"}
+            </button>
+          </>
         ) : (
           <button
             type="button"

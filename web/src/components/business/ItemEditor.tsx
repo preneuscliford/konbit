@@ -113,6 +113,7 @@ export default function ItemEditor({
       onSaved(saved);
     } catch (err) {
       setError(businessErrorMessage(err));
+    } finally {
       setBusy(false);
     }
   }

@@ -1,4 +1,5 @@
 import type { FeedBusiness } from "./business";
+import { attachArticles, type ArticleMeta } from "./articles";
 import { supabase } from "./supabase";
 
 // Accès aux konbits (Supabase). Schéma : supabase/migrations/20261016150717_konbit509_v1.sql
@@ -53,6 +54,8 @@ export interface Konbit {
   // Repost ou « Site » d'une fiche business (fiche vide si supprimée ou masquée).
   business_id?: number | null;
   business?: FeedBusiness | null;
+  // Article attaché au post (texte long écrit depuis le site), s'il y en a un.
+  article?: ArticleMeta | null;
 }
 
 // Publication d'origine d'un repost, telle que la renvoie le fil.
@@ -77,7 +80,7 @@ export type KonbitOriginal = Pick<
   | "author_pseudo"
   | "author_name"
   | "author_avatar"
->;
+> & { article?: ArticleMeta | null };
 
 // Repost simple : texte vide (le serveur pointe vers l'original si on
 // reposte un repost simple).
@@ -179,13 +182,13 @@ export async function fetchFeedPage(cursor: FeedCursor | null, authorId?: string
     ...(authorId ? { only_author: authorId } : {}),
   });
   if (error) throw toKonbitError(error);
-  return (data ?? []) as Konbit[];
+  return attachArticles((data ?? []) as Konbit[]);
 }
 
 export async function fetchKonbit(id: number): Promise<Konbit> {
   const { data, error } = await supabase.rpc("konbit_feed", { only_id: id, page_size: 1 });
   if (error) throw toKonbitError(error);
-  const konbit = (data as Konbit[] | null)?.[0];
+  const [konbit] = await attachArticles((data as Konbit[] | null) ?? []);
   if (!konbit) throw new KonbitError("not_found");
   return konbit;
 }

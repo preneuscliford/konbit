@@ -5,12 +5,13 @@ import ComposePrompt from "@/components/feed/ComposePrompt";
 import FeedList from "@/components/feed/FeedList";
 import PageHeader from "@/components/shell/PageHeader";
 import { KonbitSkeleton } from "@/components/Skeleton";
+import AppPromo from "@/components/AppPromo";
 import { getCommuneNames, getKonbitPage } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Konbit yo",
+  title: "Konbit an Ayiti ak nan dyaspora – Aksyon kominotè",
   description:
-    "Tout konbit kominote ayisyen an : diskisyon, lide ak pwojè, an Ayiti kou nan dyaspora a.",
+    "Tout konbit kominote ayisyen an : netwayaj, rebwazman, rekonstriksyon, pwojè ak diskisyon nan chak komin, an Ayiti kou nan dyaspora a. Konbits et actions communautaires en Haïti.",
   alternates: { canonical: "/konbit" },
 };
 
@@ -32,6 +33,7 @@ export default function FeedPage({ searchParams }: PageProps<"/konbit">) {
   return (
     <>
       <PageHeader title="Konbit yo" />
+      <AppPromo campaign="konbit-list" />
       <ComposePrompt />
       <Suspense
         fallback={

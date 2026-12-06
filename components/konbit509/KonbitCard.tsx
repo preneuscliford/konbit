@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as Burnt from "burnt";
 import { Ellipsis, Handshake, Heart, MessageCircle, Pencil, Repeat2 } from "lucide-react-native";
 import Colors from "@/constants/Colors";
+import { ArticlePreview } from "@/components/konbit509/Article";
 import Avatar from "@/components/konbit509/Avatar";
 import KonbitImages from "@/components/konbit509/KonbitImages";
 import KonbitSummary, { useKonbitStatus } from "@/components/konbit509/KonbitSummary";
@@ -222,7 +223,13 @@ function KonbitCardBody({ konbit, detailed = false }: { konbit: Konbit; detailed
                 </Text>
               </View>
             )}
-            <Text style={[styles.body, detailed && styles.bodyDetailed]}>{konbit.body}</Text>
+            {/* Article : la carte « Li plis » dans le fil ; sur la page du post,
+                l'article complet est déjà affiché au-dessus. */}
+            {konbit.article ? (
+              !detailed && <ArticlePreview article={konbit.article} summary={konbit.body} onPress={open} />
+            ) : (
+              <Text style={[styles.body, detailed && styles.bodyDetailed]}>{konbit.body}</Text>
+            )}
             {konbit.is_repost &&
               (konbit.business_id ? (
                 <QuotedBusiness business={konbit.business} />

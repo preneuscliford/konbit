@@ -1,10 +1,34 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import KonbitCard from "@/components/KonbitCard";
 import { AppButton } from "@/components/SiteChrome";
 import { KonbitSkeleton } from "@/components/Skeleton";
+import JsonLd from "@/components/seo/JsonLd";
 import { getCommuneNames, getRecentKonbits } from "@/lib/data";
+import { siteJsonLd } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+// « Kisa yon konbit ye ? » : répond à la recherche générale « konbit » (la
+// tradition haïtienne du travail collectif), en kreyòl puis en français.
+const FAQ = [
+  {
+    q: "Kisa yon konbit ye ?",
+    a: "Konbit se yon tradisyon ayisyen kote vwazen, fanmi ak zanmi met tèt ansanm pou fè yon travay pou tout moun : travay latè, bati yon kay, netwaye yon katye, plante pye bwa. Chak moun pote fòs li, epi tout moun benefisye. Sou Konbit 509, ou ka lanse yon konbit ak yon dat, yon kote ak kantite moun ou bezwen, epi moun yo di « Mwen ladan ».",
+  },
+  {
+    q: "Qu'est-ce qu'un konbit (kombit, coumbite) en Haïti ?",
+    a: "Le konbit est une tradition haïtienne d'entraide : voisins, familles et amis s'unissent pour un travail collectif, aux champs, pour construire une maison, nettoyer un quartier ou reboiser. Konbit 509 transpose cette tradition en ligne : lancez une action communautaire en Haïti ou dans la diaspora, avec date, lieu et nombre de participants, et rassemblez des bénévoles.",
+  },
+  {
+    q: "Ki sa m ka jwenn sou Konbit 509 ?",
+    a: "Konbit ak pwojè kominote a nan tout komin peyi a, biznis ayisyen ak katalòg yo, enfo jodi a (to dola, tan an) ak yon kat konfli an Ayiti ak sous laprès. Tout gratis, an kreyòl ak an fransè, sou entènèt ak sou Android.",
+  },
+];
 
 // Accueil : Konbit 509 présenté simplement comme l'app communautaire ayisyen.
 // (Le message « visibilité des business » viendra plus tard, pour les
@@ -91,6 +115,7 @@ function Phone({
 export default function Home() {
   return (
     <>
+      <JsonLd data={siteJsonLd()} />
       {/* Héros */}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand to-[#0b1238] text-white">
         <div
@@ -110,14 +135,16 @@ export default function Home() {
               pwojè w, diskite, epi rasanble moun pou aji ansanm, an Ayiti kou
               nan dyaspora a.
             </p>
+            {/* Bouton principal : la page des konbits (ce que les visiteurs
+                viennent voir) ; l'app en second. */}
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <AppButton light />
               <Link
                 href="/konbit"
-                className="font-semibold text-white/90 underline-offset-4 hover:underline"
+                className="inline-flex items-center gap-2 rounded-full bg-[#ffd166] px-6 py-3.5 font-extrabold text-[#0b1238] shadow-lg shadow-black/10 transition hover:-translate-y-0.5"
               >
                 Gade konbit yo →
               </Link>
+              <AppButton light campaign="home-hero" />
             </div>
           </div>
           <div className="relative mx-auto flex w-full max-w-sm justify-center md:max-w-none">
@@ -132,6 +159,32 @@ export default function Home() {
               className="relative w-[62%] sm:ml-24 sm:w-[52%]"
             />
           </div>
+        </div>
+      </section>
+
+      {/* Derniers konbits */}
+      <section
+        id="konbit"
+        className="mx-auto max-w-2xl scroll-mt-20 px-0 py-16 sm:px-4 md:py-20"
+      >
+        <h2 className="px-4 text-center text-3xl font-extrabold tracking-tight text-stone-900">
+          Dènye konbit yo
+        </h2>
+        <p className="mt-3 px-4 text-center text-stone-600">
+          Sa k ap fèt kounye a sou Konbit 509.
+        </p>
+        <div className="mt-8 overflow-hidden border-stone-200 bg-surface sm:rounded-2xl sm:border">
+          <Suspense fallback={<KonbitSkeleton />}>
+            <LatestKonbits />
+          </Suspense>
+        </div>
+        <div className="mt-6 text-center">
+          <Link
+            href="/konbit"
+            className="inline-block rounded-full border border-stone-300 bg-surface px-6 py-3 font-semibold text-stone-800 hover:border-brand hover:text-brand"
+          >
+            Wè tout konbit yo →
+          </Link>
         </div>
       </section>
 
@@ -185,30 +238,33 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Derniers konbits */}
+      {/* Qu'est-ce qu'un konbit ? */}
       <section
-        id="konbit"
-        className="mx-auto max-w-2xl scroll-mt-20 px-0 py-16 sm:px-4 md:py-20"
+        id="kisa-konbit"
+        className="mx-auto max-w-3xl scroll-mt-20 px-4 py-16 sm:px-6 md:py-20"
       >
-        <h2 className="px-4 text-center text-3xl font-extrabold tracking-tight text-stone-900">
-          Dènye konbit yo
+        <h2 className="text-center text-3xl font-extrabold tracking-tight text-stone-900">
+          Konbit : yon tradisyon ayisyen
         </h2>
-        <p className="mt-3 px-4 text-center text-stone-600">
-          Sa k ap fèt kounye a sou Konbit 509.
-        </p>
-        <div className="mt-8 overflow-hidden border-stone-200 bg-surface sm:rounded-2xl sm:border">
-          <Suspense fallback={<KonbitSkeleton />}>
-            <LatestKonbits />
-          </Suspense>
+        <div className="mt-8 space-y-6">
+          {FAQ.map((f) => (
+            <div key={f.q}>
+              <h3 className="text-lg font-bold text-stone-900">{f.q}</h3>
+              <p className="mt-2 leading-relaxed text-stone-600">{f.a}</p>
+            </div>
+          ))}
         </div>
-        <div className="mt-6 text-center">
-          <Link
-            href="/konbit"
-            className="inline-block rounded-full border border-stone-300 bg-surface px-6 py-3 font-semibold text-stone-800 hover:border-brand hover:text-brand"
-          >
-            Wè tout konbit yo →
+        <p className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold">
+          <Link href="/konbit" className="text-brand hover:underline">
+            Konbit an Ayiti →
           </Link>
-        </div>
+          <Link href="/biznis" className="text-brand hover:underline">
+            Biznis ayisyen →
+          </Link>
+          <Link href="/kat/fr" className="text-brand hover:underline">
+            Carte du conflit en Haïti →
+          </Link>
+        </p>
       </section>
 
       {/* Appel final (discret) */}

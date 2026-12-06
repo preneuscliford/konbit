@@ -89,6 +89,12 @@ export function haitiToday(offsetDays = 0): string {
 const time = (p: Parts) =>
   p.minute ? `${p.hour}è${String(p.minute).padStart(2, "0")}` : `${p.hour}è`;
 
+// « 15 novanm 2026 » (date d'un article)
+export function formatKreyolDate(iso: string): string {
+  const p = haitiParts(new Date(iso));
+  return `${p.day} ${MONTHS[p.month - 1]} ${p.year}`;
+}
+
 // « samdi 15 novanm, 8è »
 export function formatKonbitDate(iso: string, withTime = true): string {
   const p = haitiParts(new Date(iso));

@@ -47,6 +47,7 @@ export default function KonbitSummary({
   full?: boolean;
 }) {
   if (!k.title || !k.starts_at || !k.ends_at) return null;
+  const Heading = full ? "h2" : "h3";
   // L'organisateur fait partie du konbit.
   const members = k.participant_count + 1;
 
@@ -64,11 +65,13 @@ export default function KonbitSummary({
           </span>
         )}
       </div>
-      <h3
+      {/* Page du konbit : son nom est le titre principal du contenu (h2 sous
+          l'en-tête), pour Google comme pour les lecteurs d'écran. */}
+      <Heading
         className={`mt-1.5 font-extrabold leading-snug text-stone-900 ${full ? "text-2xl" : "text-[17px]"}`}
       >
         {k.title}
-      </h3>
+      </Heading>
 
       <dl className="mt-2 space-y-1 text-[14px] text-stone-700">
         <div className="flex gap-2">

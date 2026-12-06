@@ -12,6 +12,12 @@ import {
   type FeedBusiness,
 } from "./business";
 import { SUPABASE_URL } from "./storage";
+import {
+  ARTICLE_FIELDS,
+  attachArticles,
+  type Article,
+  type ArticleMeta,
+} from "./article";
 
 export { mediaUrl, profileImageUrl } from "./storage";
 const supabase = createClient(
@@ -66,6 +72,8 @@ export interface Konbit {
   // Repost ou « Site » d'une fiche business.
   business_id?: number | null;
   business?: FeedBusiness | null;
+  // Atik attaché au post (texte long lisible sur /atik/…), s'il y en a un.
+  article?: ArticleMeta | null;
 }
 
 // Publication d'origine d'un repost, telle que la renvoie le fil.
@@ -89,7 +97,7 @@ export type KonbitOriginal = Pick<
   | "author_pseudo"
   | "author_name"
   | "author_avatar"
-> & { repost_count?: number };
+> & { repost_count?: number; article?: ArticleMeta | null };
 
 export interface Profile {
   id: string;
@@ -130,7 +138,7 @@ export async function getRecentKonbits(limit = 20): Promise<Konbit[]> {
     page_size: limit,
   });
   if (error) throw error;
-  return (data ?? []) as Konbit[];
+  return attachArticles(supabase, (data ?? []) as Konbit[]);
 }
 
 export const KONBITS_PAGE_SIZE = 20;
@@ -149,7 +157,7 @@ export async function getKonbitPage(
     page_size: KONBITS_PAGE_SIZE,
   });
   if (error) throw error;
-  return (data ?? []) as Konbit[];
+  return attachArticles(supabase, (data ?? []) as Konbit[]);
 }
 
 export async function getKonbit(id: number): Promise<Konbit | null> {
@@ -161,7 +169,23 @@ export async function getKonbit(id: number): Promise<Konbit | null> {
     page_size: 1,
   });
   if (error) throw error;
-  return ((data ?? []) as Konbit[])[0] ?? null;
+  const [k] = await attachArticles(supabase, (data ?? []) as Konbit[]);
+  return k ?? null;
+}
+
+// Article complet (page /atik). Même étiquette de cache que son post : une
+// modification vide les deux.
+export async function getArticle(id: number): Promise<Article | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(`konbit:${id}`);
+  const { data, error } = await supabase
+    .from("konbit_articles")
+    .select(ARTICLE_FIELDS)
+    .eq("konbit_id", id)
+    .maybeSingle();
+  if (error) return null;
+  return data as Article | null;
 }
 
 export async function getReplies(konbitId: number): Promise<Reply[]> {
@@ -204,7 +228,7 @@ export async function getKonbitsByAuthor(authorId: string): Promise<Konbit[]> {
     page_size: KONBITS_PAGE_SIZE,
   });
   if (error) throw error;
-  return (data ?? []) as Konbit[];
+  return attachArticles(supabase, (data ?? []) as Konbit[]);
 }
 
 export async function getRecentPseudos(limit = 50): Promise<string[]> {

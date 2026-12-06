@@ -25,6 +25,20 @@ export default async function LegalPage({ doc }: { doc: LegalDoc }) {
       <h1 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
         {title}
       </h1>
+      {/* Beaucoup de visiteurs arrivent ici depuis la fiche Play Store : on leur
+          montre tout de suite ce qu'est Konbit 509. */}
+      <Link
+        href="/konbit"
+        className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-blue-50 px-4 py-3 text-sm hover:bg-blue-100"
+      >
+        <span className="text-stone-700">
+          <b className="text-stone-900">Konbit 509</b>, aplikasyon kominote
+          ayisyen an : gade sa k ap fèt kounye a.
+        </span>
+        <span className="shrink-0 rounded-full bg-brand px-3.5 py-1.5 font-bold text-white">
+          Konbit yo →
+        </span>
+      </Link>
       <div className="legal mt-6" dangerouslySetInnerHTML={{ __html: html }} />
       <nav
         aria-label="Lòt paj legal"

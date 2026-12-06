@@ -1,22 +1,22 @@
 import type { MetadataRoute } from "next";
-import {
-  getBusinessSlugs,
-  getItemSitemap,
-  getRecentKonbits,
-  getRecentPseudos,
-} from "@/lib/data";
+import { getBusinessSlugs, getItemSitemap, getRecentKonbits } from "@/lib/data";
+import { articleHref } from "@/lib/article";
 import { SITE_URL } from "@/lib/site";
 
 // Plan du site pour Google : accueil, konbits récents, fiches business et
 // leurs articles, profils. Les pages de compte (connexion, notifications,
 // modification, administration) n'y sont pas : elles ne sont pas indexées.
+// Seuls les profils qui ont publié y figurent : un profil vide (ou de test)
+// passe pour du contenu pauvre aux yeux de Google.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [konbits, pseudos, businesses, items] = await Promise.all([
-    getRecentKonbits(50),
-    getRecentPseudos(500),
+  const [konbits, businesses, items] = await Promise.all([
+    getRecentKonbits(200),
     getBusinessSlugs(500),
     getItemSitemap(1000),
   ]);
+  const pseudos = [
+    ...new Set(konbits.map((k) => k.author_pseudo).filter((p): p is string => !!p)),
+  ];
   return [
     { url: SITE_URL, changeFrequency: "hourly", priority: 1 },
     { url: `${SITE_URL}/konbit`, changeFrequency: "hourly", priority: 0.9 },
@@ -41,11 +41,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: i.updated_at,
       priority: 0.7,
     })),
-    ...konbits.map((k) => ({
-      url: `${SITE_URL}/k/${k.id}`,
-      lastModified: k.created_at,
-      priority: 0.7,
-    })),
+    // Post avec article : la page de lecture (/atik/…), mieux placée.
+    ...konbits.filter((k) => !k.is_repost).map((k) =>
+      k.article
+        ? {
+            url: `${SITE_URL}${articleHref(k.id, k.article.slug)}`,
+            lastModified: k.article.updated_at,
+            priority: 0.8,
+          }
+        : {
+            url: `${SITE_URL}/k/${k.id}`,
+            lastModified: k.created_at,
+            priority: 0.7,
+          },
+    ),
     ...pseudos.map((p) => ({ url: `${SITE_URL}/u/${p}`, priority: 0.6 })),
   ];
 }
