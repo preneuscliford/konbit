@@ -135,14 +135,16 @@ export default function Home() {
               pwojè w, diskite, epi rasanble moun pou aji ansanm, an Ayiti kou
               nan dyaspora a.
             </p>
+            {/* Bouton principal : la page des konbits (ce que les visiteurs
+                viennent voir) ; l'app en second. */}
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <AppButton light />
               <Link
                 href="/konbit"
-                className="font-semibold text-white/90 underline-offset-4 hover:underline"
+                className="inline-flex items-center gap-2 rounded-full bg-[#ffd166] px-6 py-3.5 font-extrabold text-[#0b1238] shadow-lg shadow-black/10 transition hover:-translate-y-0.5"
               >
                 Gade konbit yo →
               </Link>
+              <AppButton light campaign="home-hero" />
             </div>
           </div>
           <div className="relative mx-auto flex w-full max-w-sm justify-center md:max-w-none">
@@ -157,6 +159,32 @@ export default function Home() {
               className="relative w-[62%] sm:ml-24 sm:w-[52%]"
             />
           </div>
+        </div>
+      </section>
+
+      {/* Derniers konbits */}
+      <section
+        id="konbit"
+        className="mx-auto max-w-2xl scroll-mt-20 px-0 py-16 sm:px-4 md:py-20"
+      >
+        <h2 className="px-4 text-center text-3xl font-extrabold tracking-tight text-stone-900">
+          Dènye konbit yo
+        </h2>
+        <p className="mt-3 px-4 text-center text-stone-600">
+          Sa k ap fèt kounye a sou Konbit 509.
+        </p>
+        <div className="mt-8 overflow-hidden border-stone-200 bg-surface sm:rounded-2xl sm:border">
+          <Suspense fallback={<KonbitSkeleton />}>
+            <LatestKonbits />
+          </Suspense>
+        </div>
+        <div className="mt-6 text-center">
+          <Link
+            href="/konbit"
+            className="inline-block rounded-full border border-stone-300 bg-surface px-6 py-3 font-semibold text-stone-800 hover:border-brand hover:text-brand"
+          >
+            Wè tout konbit yo →
+          </Link>
         </div>
       </section>
 
@@ -237,32 +265,6 @@ export default function Home() {
             Carte du conflit en Haïti →
           </Link>
         </p>
-      </section>
-
-      {/* Derniers konbits */}
-      <section
-        id="konbit"
-        className="mx-auto max-w-2xl scroll-mt-20 px-0 py-16 sm:px-4 md:py-20"
-      >
-        <h2 className="px-4 text-center text-3xl font-extrabold tracking-tight text-stone-900">
-          Dènye konbit yo
-        </h2>
-        <p className="mt-3 px-4 text-center text-stone-600">
-          Sa k ap fèt kounye a sou Konbit 509.
-        </p>
-        <div className="mt-8 overflow-hidden border-stone-200 bg-surface sm:rounded-2xl sm:border">
-          <Suspense fallback={<KonbitSkeleton />}>
-            <LatestKonbits />
-          </Suspense>
-        </div>
-        <div className="mt-6 text-center">
-          <Link
-            href="/konbit"
-            className="inline-block rounded-full border border-stone-300 bg-surface px-6 py-3 font-semibold text-stone-800 hover:border-brand hover:text-brand"
-          >
-            Wè tout konbit yo →
-          </Link>
-        </div>
       </section>
 
       {/* Appel final (discret) */}
