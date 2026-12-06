@@ -72,7 +72,7 @@ export default function HomeScreen() {
   );
 }
 
-// Gourde : taux du marché en grand, évolution sur 7 jours, mini-courbe.
+// Gourde : taux officiel BRH en grand (marché P2P à défaut), évolution sur 7 jours, mini-courbe.
 function RatePreview({
   rate,
   history,
@@ -85,15 +85,18 @@ function RatePreview({
 
   const market = rate.data?.marketAskBest ? Number(rate.data.marketAskBest) : null;
   const official = rate.data?.officialRate ? Number(rate.data.officialRate) : null;
-  const main = market ?? official;
+  const main = official ?? market;
 
   const points = useMemo(() => {
     const h = history.data;
     if (!h) return [];
-    return h.market?.length ? h.market.map((p) => Number(p.askBest)) : h.official.map((p) => Number(p.rate));
+    return h.official?.length ? h.official.map((p) => Number(p.rate)) : (h.market ?? []).map((p) => Number(p.askBest));
   }, [history.data]);
   const change = points.length > 1 ? ((points[points.length - 1] - points[0]) / points[0]) * 100 : null;
-  const TrendIcon = change === null || Math.abs(change) < 0.05 ? Minus : change > 0 ? TrendingUp : TrendingDown;
+  const flat = change === null || Math.abs(change) < 0.05;
+  const TrendIcon = flat ? Minus : change > 0 ? TrendingUp : TrendingDown;
+  // Comme les marchés : vert en hausse, rouge en baisse, neutre si stable.
+  const trendStyle = flat ? null : change > 0 ? styles.pillUp : styles.pillDown;
 
   return (
     <Pressable onPress={() => router.push("/rates")} accessibilityRole="button" style={styles.cardShadow}>
@@ -109,12 +112,12 @@ function RatePreview({
           <Text style={styles.lightMuted}>{t("App.home.unavailable")}</Text>
         ) : (
           <>
-            <Text style={styles.lightLabel}>{market !== null ? t("Home.marketRate") : t("Home.officialRate")}</Text>
+            <Text style={styles.lightLabel}>{official !== null ? t("Home.officialRate") : t("Home.marketRate")}</Text>
             <View style={styles.bigRow}>
               <Text style={styles.bigValue}>{formatNumber(main, 2)}</Text>
               <Text style={styles.bigUnit}>HTG</Text>
               {change !== null && (
-                <View style={styles.pill}>
+                <View style={[styles.pill, trendStyle]}>
                   <TrendIcon size={14} color="#FFFFFF" />
                   <Text style={styles.pillText}>
                     {change > 0 ? "+" : ""}
@@ -130,8 +133,8 @@ function RatePreview({
               {official !== null && market !== null && (
                 <>
                   <View style={styles.statBox}>
-                    <Text style={styles.statLabel}>BRH</Text>
-                    <Text style={styles.statValue}>{formatNumber(official, 2)}</Text>
+                    <Text style={styles.statLabel}>P2P</Text>
+                    <Text style={styles.statValue}>{formatNumber(market, 2)}</Text>
                   </View>
                   <View style={styles.statBox}>
                     <Text style={styles.statLabel}>{t("Home.spreadVsOfficial")}</Text>
@@ -255,6 +258,8 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     marginLeft: "auto",
   },
+  pillUp: { backgroundColor: "#16A34A" },
+  pillDown: { backgroundColor: "#DC2626" },
   pillText: { fontSize: 12, fontWeight: "700", color: "#FFFFFF" },
   statsRow: { flexDirection: "row", gap: 8 },
   statBox: { flex: 1, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10 },

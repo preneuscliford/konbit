@@ -59,7 +59,10 @@
       "rules": "Publie avec respect : pas de haine, d’arnaque ni de fausses informations. Lis les {rules}.",
       "toKonbit": "En faire un konbit",
       "addCommune": "Ajouter une commune",
-      "addImage": "Ajouter une photo"
+      "addImage": "Ajouter une photo",
+      "toArticle": "En faire un article",
+      "toArticleBanner": "Beaucoup à dire ? Faites-en un article : titre, sous-titres, listes, sans limite de 280 caractères.",
+      "toArticleAction": "Écrire un article"
     },
     "feed": {
       "empty": "Pas encore de konbit. Lance le premier !",
@@ -179,7 +182,12 @@
         "dark": "Sombre",
         "system": "Automatique",
         "systemHint": "Comme ton téléphone"
-      }
+      },
+      "notifications": "Notifications",
+      "notifTrending": "Ça se passe sur Konbit 509",
+      "notifTrendingSub": "La publication la plus populaire, à midi et le soir (2 par jour maximum). Pas envoyée si tu es déjà dans l'app.",
+      "notifRate": "Le dollar aujourd’hui",
+      "notifRateSub": "Chaque matin : marché P2P et taux BRH."
     },
     "profile": {
       "title": "Mon profil",
@@ -695,6 +703,50 @@
       "edit": "Modifier l’article",
       "like": "J’aime",
       "shareCatalog": "Partager"
+    },
+    "article": {
+      "kicker": "Article · {minutes} min de lecture",
+      "readMore": "Lire la suite",
+      "minutes": "{minutes} min de lecture",
+      "edited": "modifié le {date}"
+    },
+    "articleEditor": {
+      "title": "Nouvel article",
+      "cover": "Photo de couverture (facultative)",
+      "changeCover": "Changer la photo",
+      "titlePlaceholder": "Titre de l'article",
+      "bodyPlaceholder": "Écrivez votre article ici…",
+      "formatHint": "Laissez une ligne vide entre les paragraphes. Une ligne courte seule = sous-titre. Commencez une ligne par « - » pour une liste.",
+      "write": "Écrire",
+      "preview": "Aperçu",
+      "previewEmpty": "Écrivez quelque chose pour voir l'aperçu.",
+      "summary": "Résumé pour le fil",
+      "summaryHint": "C'est ce qu'on voit dans le fil avant d'ouvrir l'article.",
+      "summaryAuto": "Reprendre le résumé automatique",
+      "commune": "Commune (facultative)",
+      "publish": "Publier l'article",
+      "published": "Article publié.",
+      "discardTitle": "Quitter l'article ?",
+      "discardBody": "Ce que vous avez écrit sera perdu.",
+      "discard": "Quitter",
+      "keep": "Continuer",
+      "needTitle": "Donnez un titre à l'article (au moins 3 caractères).",
+      "titleTooLong": "Le titre ne peut pas dépasser {max} caractères.",
+      "needText": "Écrivez au moins un paragraphe.",
+      "paragraphTooLong": "Un paragraphe ne peut pas dépasser {max} caractères. Coupez-le avec une ligne vide.",
+      "headingTooLong": "Un sous-titre ne peut pas dépasser {max} caractères.",
+      "listTooLong": "Une liste ne peut pas avoir plus de {max} lignes.",
+      "listItemTooLong": "Une ligne de liste ne peut pas dépasser {max} caractères.",
+      "tooLong": "Article trop long ({count}/{max} caractères).",
+      "needSummary": "Écrivez un petit résumé pour le fil.",
+      "summaryTooLong": "Le résumé ne peut pas dépasser {max} caractères.",
+      "errors": {
+        "invalid": "L'article ne respecte pas les règles (longueur, photos). Vérifiez et réessayez.",
+        "rate_limited": "Vous avez trop publié dans la dernière heure. Réessayez plus tard.",
+        "not_allowed": "Vous ne pouvez pas publier pour le moment.",
+        "offline": "Pas de connexion. Réessayez plus tard.",
+        "failed": "Une erreur est survenue. Réessayez."
+      }
     }
   },
   "Konbit": {

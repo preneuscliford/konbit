@@ -6,7 +6,7 @@ import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Burnt from "burnt";
-import { Handshake, ImagePlus, MapPin, X } from "lucide-react-native";
+import { FileText, Handshake, ImagePlus, MapPin, X } from "lucide-react-native";
 import Colors from "@/constants/Colors";
 import CommunePicker from "@/components/konbit/CommunePicker";
 import Avatar from "@/components/konbit509/Avatar";
@@ -35,6 +35,7 @@ import {
   uploadKonbitImage,
 } from "@/lib/konbits";
 import { COMMUNITY_RULES_URL } from "@/lib/legal";
+import { setArticleHandoff } from "@/lib/articles";
 
 // Commune « tout le pays » : un pòs sans commune choisie.
 export const NATIONAL = "national";
@@ -138,6 +139,12 @@ export default function ComposeScreen() {
     });
   }
 
+  // Pòs → atik : le texte devient le début de l'article (comme sur le site).
+  function toArticle() {
+    setArticleHandoff(body, communeSlug);
+    router.replace("/compose-article");
+  }
+
   const communeLabel = communes.data?.find((c) => c.slug === communeSlug)?.name ?? communeSlug;
 
   return (
@@ -230,6 +237,17 @@ export default function ComposeScreen() {
 
         {error && <Text style={styles.error}>{error}</Text>}
 
+        {/* Texte qui approche la limite : proposer d'en faire un article. */}
+        {!quoting && body.length >= 200 && (
+          <Pressable onPress={toArticle} style={styles.articleBanner} accessibilityRole="button">
+            <FileText size={20} color={Colors.primary} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.articleBannerText}>{t("App.compose.toArticleBanner")}</Text>
+              <Text style={styles.articleBannerAction}>{t("App.compose.toArticleAction")} →</Text>
+            </View>
+          </Pressable>
+        )}
+
         <View style={styles.toolbar}>
           <Pressable
             onPress={pickImages}
@@ -252,6 +270,11 @@ export default function ComposeScreen() {
           {!quoting && (
             <Pressable onPress={toKonbit} style={styles.tool} hitSlop={6} accessibilityLabel={t("App.compose.toKonbit")}>
               <Handshake size={22} color={Colors.primary} />
+            </Pressable>
+          )}
+          {!quoting && (
+            <Pressable onPress={toArticle} style={styles.tool} hitSlop={6} accessibilityLabel={t("App.compose.toArticle")}>
+              <FileText size={22} color={Colors.primary} />
             </Pressable>
           )}
           <Text style={[styles.count, remaining < 20 && styles.countLow]}>{body.length > 0 ? remaining : ""}</Text>
@@ -317,6 +340,16 @@ const styles = StyleSheet.create({
   },
   communeChipText: { color: Colors.primary, fontWeight: "700", fontSize: 14 },
   error: { color: Colors.error, fontSize: 14 },
+  articleBanner: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    backgroundColor: Colors.primary50,
+    borderRadius: 14,
+    padding: 12,
+  },
+  articleBannerText: { fontSize: 13, lineHeight: 18, color: Colors.text },
+  articleBannerAction: { fontSize: 14, fontWeight: "800", color: Colors.primary },
   toolbar: {
     flexDirection: "row",
     alignItems: "center",

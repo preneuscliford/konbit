@@ -7,6 +7,7 @@ import * as Burnt from "burnt";
 import { ArrowLeft, Ellipsis, Heart, MessageCircle, Send, X } from "lucide-react-native";
 import Colors from "@/constants/Colors";
 import Avatar from "@/components/konbit509/Avatar";
+import { ArticleReader } from "@/components/konbit509/Article";
 import KonbitCard from "@/components/konbit509/KonbitCard";
 import RestrictionBanner, { useRestriction } from "@/components/konbit509/RestrictionBanner";
 import ActionSheet, { type SheetOption } from "@/components/ui/ActionSheet";
@@ -143,6 +144,7 @@ export default function KonbitDetailScreen() {
             keyExtractor={(item) => String(item.reply.id)}
             ListHeaderComponent={
               <>
+                {konbit.data.article && <ArticleReader konbitId={konbitId} meta={konbit.data.article} />}
                 <KonbitCard konbit={konbit.data} detailed />
                 <Text style={styles.section}>{t(isKonbit ? "App.thread.messages" : "App.thread.replies")}</Text>
               </>

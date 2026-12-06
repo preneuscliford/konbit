@@ -59,7 +59,10 @@
       "rules": "Pibliye ak respè: pa gen rayisman, eskwokri ni fo enfòmasyon. Li {rules}.",
       "toKonbit": "Fè l tounen yon konbit",
       "addCommune": "Ajoute yon komin",
-      "addImage": "Ajoute yon foto"
+      "addImage": "Ajoute yon foto",
+      "toArticle": "Fè l tounen yon atik",
+      "toArticleBanner": "Ou gen anpil bagay pou di? Fè l tounen yon atik : tit, sou-tit, lis, san limit 280 karaktè.",
+      "toArticleAction": "Ekri yon atik"
     },
     "feed": {
       "empty": "Poko gen konbit. Lanse premye a!",
@@ -179,7 +182,12 @@
         "dark": "Nwa",
         "system": "Otomatik",
         "systemHint": "Menm jan ak telefòn ou"
-      }
+      },
+      "notifications": "Notifikasyon",
+      "notifTrending": "Sa k ap fèt sou Konbit 509",
+      "notifTrendingSub": "Piblikasyon ki pi popilè a, a midi ak aswè (2 pa jou maksimòm). Pa voye si w deja nan app la.",
+      "notifRate": "To dola jodi a",
+      "notifRateSub": "Chak maten : mache P2P ak to BRH."
     },
     "profile": {
       "title": "Pwofil mwen",
@@ -695,6 +703,50 @@
       "edit": "Modifye atik la",
       "like": "Renmen",
       "shareCatalog": "Pataje"
+    },
+    "article": {
+      "kicker": "Atik · {minutes} min lekti",
+      "readMore": "Li plis",
+      "minutes": "{minutes} min lekti",
+      "edited": "modifye {date}"
+    },
+    "articleEditor": {
+      "title": "Nouvo atik",
+      "cover": "Foto kouvèti (pa obligatwa)",
+      "changeCover": "Chanje foto a",
+      "titlePlaceholder": "Tit atik la",
+      "bodyPlaceholder": "Ekri atik ou a la a…",
+      "formatHint": "Kite yon liy vid ant paragraf yo. Yon liy kout pou kont li = sou-tit. Kòmanse yon liy ak « - » pou fè yon lis.",
+      "write": "Ekri",
+      "preview": "Apèsi",
+      "previewEmpty": "Ekri yon bagay pou w wè apèsi a.",
+      "summary": "Rezime pou fil la",
+      "summaryHint": "Se sa moun wè nan fil la anvan yo louvri atik la.",
+      "summaryAuto": "Reprann rezime otomatik la",
+      "commune": "Komin (pa obligatwa)",
+      "publish": "Pibliye atik la",
+      "published": "Atik ou pibliye.",
+      "discardTitle": "Kite atik la?",
+      "discardBody": "Sa w ekri a ap pèdi.",
+      "discard": "Kite l",
+      "keep": "Kontinye ekri",
+      "needTitle": "Bay atik la yon tit (omwen 3 karaktè).",
+      "titleTooLong": "Tit la pa ka depase {max} karaktè.",
+      "needText": "Ekri omwen yon paragraf.",
+      "paragraphTooLong": "Yon paragraf pa ka depase {max} karaktè. Koupe l an de ak yon liy vid.",
+      "headingTooLong": "Yon sou-tit pa ka depase {max} karaktè.",
+      "listTooLong": "Yon lis pa ka gen plis pase {max} liy.",
+      "listItemTooLong": "Yon liy nan lis la pa ka depase {max} karaktè.",
+      "tooLong": "Atik la twò long ({count}/{max} karaktè).",
+      "needSummary": "Ekri yon ti rezime pou fil la.",
+      "summaryTooLong": "Rezime a pa ka depase {max} karaktè.",
+      "errors": {
+        "invalid": "Atik la pa respekte règ yo (longè, foto). Tcheke l epi eseye ankò.",
+        "rate_limited": "Ou pibliye twòp nan dènye èdtan an. Eseye pita.",
+        "not_allowed": "Ou pa gen dwa pibliye kounye a.",
+        "offline": "Pa gen entènèt. Eseye ankò pita.",
+        "failed": "Gen yon erè. Eseye ankò."
+      }
     }
   },
   "Konbit": {
