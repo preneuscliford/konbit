@@ -1,6 +1,7 @@
 // Référencement : mots-clés et données structurées (schema.org) partagés.
 // Les gens cherchent surtout en français (« konbit Haïti », « entreprises
 // haïtiennes ») et en kreyòl (« konbit Ayiti ») : les textes mêlent les deux.
+import { articleHref, type Article } from "@/lib/article";
 import type { Konbit } from "@/lib/data";
 import { PLAY_STORE_URL, SITE_URL, displayName, excerpt } from "@/lib/site";
 import { mediaUrl } from "@/lib/storage";
@@ -142,6 +143,56 @@ export function konbitJsonLd(k: Konbit, commune: string) {
       name: communeName,
       address: { "@type": "PostalAddress", addressLocality: communeName, addressCountry: "HT" },
     },
+    commentCount: k.reply_count,
+    interactionStatistic: [
+      {
+        "@type": "InteractionCounter",
+        interactionType: "https://schema.org/LikeAction",
+        userInteractionCount: k.like_count,
+      },
+      {
+        "@type": "InteractionCounter",
+        interactionType: "https://schema.org/CommentAction",
+        userInteractionCount: k.reply_count,
+      },
+    ],
+  };
+}
+
+// Article (page /atik) : un vrai article pour Google, avec auteur, dates,
+// image, nombre de mots et réactions.
+export function articleJsonLd(k: Konbit, a: Article, commune: string) {
+  const url = `${SITE_URL}${articleHref(k.id, a.slug)}`;
+  const images = [
+    ...(a.cover ? [a.cover.path] : []),
+    ...a.blocks.flatMap((b) => (b.type === "img" ? [b.path] : [])),
+  ].map(mediaUrl);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    description: excerpt(k.body, 300),
+    url,
+    mainEntityOfPage: url,
+    image: images.length ? images : `${SITE_URL}/opengraph-image`,
+    datePublished: a.created_at,
+    dateModified: a.updated_at,
+    inLanguage: "ht",
+    wordCount: a.word_count,
+    author: {
+      "@type": "Person",
+      name: displayName(k.author_name, k.author_pseudo),
+      url: k.author_pseudo ? `${SITE_URL}/u/${k.author_pseudo}` : undefined,
+    },
+    publisher: ORGANIZATION,
+    contentLocation:
+      k.commune_slug === "national"
+        ? { "@type": "Country", name: "Haiti" }
+        : {
+            "@type": "Place",
+            name: commune,
+            address: { "@type": "PostalAddress", addressLocality: commune, addressCountry: "HT" },
+          },
     commentCount: k.reply_count,
     interactionStatistic: [
       {

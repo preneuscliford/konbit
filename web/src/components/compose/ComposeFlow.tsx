@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { refreshFeed } from "@/app/actions/konbit";
+import { FROM_POST_KEY } from "@/components/article/ArticleEditor";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { inputClass } from "@/components/auth/PasswordInput";
 import { HandshakeIcon, ImageIcon, PinIcon } from "@/components/Icons";
@@ -229,6 +230,22 @@ export default function ComposeFlow({
     void removeFiles([path]);
   }
 
+  // Publié : on vide le formulaire avant de partir. Next garde l’état des
+  // pages quand on navigue ; sans ça, revenir sur /lanse montrerait le même
+  // texte, prêt à être publié deux fois.
+  function done(href: string) {
+    setBody("");
+    setImages([]);
+    setCommune("");
+    setTitle("");
+    setAddress("");
+    setLimited(false);
+    setMax("20");
+    setDuration("day");
+    setStep(0);
+    router.push(href);
+  }
+
   async function publish() {
     const problem =
       mode === "konbit" ? [0, 1, 2, 3].map(checkStep).find(Boolean) : null;
@@ -247,7 +264,7 @@ export default function ComposeFlow({
           await repostBusiness(b);
           await refreshFeed();
           toast("Ou reposte fich la.");
-          router.push(`/b/${b.slug}`);
+          done(`/b/${b.slug}`);
         } else {
           const id = await quoteBusiness(
             body,
@@ -257,7 +274,7 @@ export default function ComposeFlow({
           );
           await refreshFeed();
           toast("Ou site fich la.");
-          router.push(`/k/${id}`);
+          done(`/k/${id}`);
         }
         return;
       }
@@ -268,7 +285,7 @@ export default function ComposeFlow({
           await repost(original);
           await refreshFeed();
           toast("Ou reposte l.");
-          router.push(`/k/${original.id}`);
+          done(`/k/${original.id}`);
         } else {
           const id = await quoteRepost(
             body,
@@ -278,7 +295,7 @@ export default function ComposeFlow({
           );
           await refreshFeed();
           toast("Ou site l.");
-          router.push(`/k/${id}`);
+          done(`/k/${id}`);
         }
         return;
       }
@@ -305,9 +322,10 @@ export default function ComposeFlow({
       );
       await refreshFeed();
       toast(mode === "konbit" ? "Konbit ou lanse! 🙌" : "Pòs ou pibliye.");
-      router.push(`/k/${id}`);
+      done(`/k/${id}`);
     } catch (e) {
       setError(konbitErrorMessage(e));
+    } finally {
       setBusy(false);
     }
   }
@@ -339,6 +357,20 @@ export default function ComposeFlow({
       // Stockage bloqué : on passe au konbit sans le brouillon.
     }
     router.push("/lanse/konbit");
+  }
+
+  // Message → article : le texte et les photos passent dans l’éditeur
+  // d’article (brouillon existant complété, jamais écrasé).
+  function toArticle() {
+    try {
+      sessionStorage.setItem(
+        FROM_POST_KEY,
+        JSON.stringify({ body, images, commune }),
+      );
+    } catch {
+      // Stockage bloqué : l’éditeur s’ouvre vide.
+    }
+    router.push("/lanse/atik");
   }
 
   const photos = (
@@ -421,6 +453,17 @@ export default function ComposeFlow({
   if (mode === "pos") {
     return (
       <>
+        {!quoting && (
+          <p className="px-4 pt-3 text-right text-sm">
+            <button
+              type="button"
+              onClick={toArticle}
+              className="font-semibold text-stone-500 hover:text-brand hover:underline"
+            >
+              Ekri yon atik pito?
+            </button>
+          </p>
+        )}
         {/* Comme X : le texte d'abord ; photo et lieu en petites icônes. */}
         <div className="px-4 py-4">
           <textarea
@@ -507,6 +550,20 @@ export default function ComposeFlow({
           )}
 
           {feedback && <div className="mt-3">{feedback}</div>}
+
+          {/* Texte qui devient long : proposer l’article (sinon rien). */}
+          {!quoting && body.length >= 200 && (
+            <button
+              type="button"
+              onClick={toArticle}
+              className="mt-3 flex w-full items-center gap-2 rounded-2xl bg-blue-50 px-4 py-3 text-left text-sm text-stone-700 hover:bg-blue-100/70"
+            >
+              <span className="font-bold text-brand">Fè l tounen yon atik?</span>
+              <span className="text-stone-500">
+                Pou ekri plis, ak tit, sou-tit ak foto.
+              </span>
+            </button>
+          )}
 
           {quoting && original && <QuotedKonbit original={original} disabled />}
           {quotedBusiness && (

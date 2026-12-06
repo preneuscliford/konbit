@@ -81,6 +81,7 @@ export default function ChangePassword() {
           ? "Ansyen modpas la pa bon."
           : authErrorMessage(err),
       );
+    } finally {
       setBusy(false);
     }
   }

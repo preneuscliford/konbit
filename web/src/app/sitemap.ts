@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getBusinessSlugs, getItemSitemap, getRecentKonbits } from "@/lib/data";
+import { articleHref } from "@/lib/article";
 import { SITE_URL } from "@/lib/site";
 
 // Plan du site pour Google : accueil, konbits récents, fiches business et
@@ -40,11 +41,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: i.updated_at,
       priority: 0.7,
     })),
-    ...konbits.filter((k) => !k.is_repost).map((k) => ({
-      url: `${SITE_URL}/k/${k.id}`,
-      lastModified: k.created_at,
-      priority: 0.7,
-    })),
+    // Post avec article : la page de lecture (/atik/…), mieux placée.
+    ...konbits.filter((k) => !k.is_repost).map((k) =>
+      k.article
+        ? {
+            url: `${SITE_URL}${articleHref(k.id, k.article.slug)}`,
+            lastModified: k.article.updated_at,
+            priority: 0.8,
+          }
+        : {
+            url: `${SITE_URL}/k/${k.id}`,
+            lastModified: k.created_at,
+            priority: 0.7,
+          },
+    ),
     ...pseudos.map((p) => ({ url: `${SITE_URL}/u/${p}`, priority: 0.6 })),
   ];
 }

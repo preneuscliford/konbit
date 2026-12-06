@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import KonbitDetail from "@/components/feed/KonbitDetail";
 import AppPromo from "@/components/AppPromo";
 import JsonLd from "@/components/seo/JsonLd";
@@ -13,6 +13,7 @@ import {
   getReplies,
   mediaUrl,
 } from "@/lib/data";
+import { articleHref } from "@/lib/article";
 import { formatKonbitRange } from "@/lib/konbit-time";
 import { konbitJsonLd, placeLabel } from "@/lib/seo";
 import { displayName, excerpt } from "@/lib/site";
@@ -34,6 +35,8 @@ export async function generateMetadata({
   const id = parseId((await params).id);
   const k = id ? await getKonbit(id) : null;
   if (!k) return { title: "Konbit pa jwenn", robots: { index: false } };
+  // Post avec article : une seule adresse, la page de lecture.
+  if (k.article) permanentRedirect(articleHref(k.id, k.article.slug));
   const author = displayName(k.author_name, k.author_pseudo);
   const image = k.media.find((m) => m.type === "image");
   const communes = await getCommuneNames();
@@ -90,6 +93,7 @@ async function KonbitView({
   const id = parseId((await params).id);
   const k = id ? await getKonbit(id) : null;
   if (!k) notFound();
+  if (k.article) permanentRedirect(articleHref(k.id, k.article.slug));
   const [replies, communes] = await Promise.all([
     getReplies(k.id),
     getCommuneNames(),

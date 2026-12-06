@@ -187,6 +187,7 @@ export default function BusinessForm({
       router.push(`/b/${saved.slug}`);
     } catch (err) {
       setError(businessErrorMessage(err));
+    } finally {
       setBusy(false);
     }
   }
@@ -208,6 +209,7 @@ export default function BusinessForm({
       router.push("/biznis");
     } catch (err) {
       setError(businessErrorMessage(err));
+    } finally {
       setBusy(false);
     }
   }
