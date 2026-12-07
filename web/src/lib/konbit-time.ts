@@ -2,7 +2,7 @@
 // diaspora voie la même heure que les gens sur place.
 export const HAITI_TZ = "America/Port-au-Prince";
 
-const DAYS = [
+export const DAYS = [
   "dimanch",
   "lendi",
   "madi",
@@ -11,7 +11,7 @@ const DAYS = [
   "vandredi",
   "samdi",
 ];
-const MONTHS = [
+export const MONTHS = [
   "janvye",
   "fevriye",
   "mas",

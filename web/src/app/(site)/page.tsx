@@ -264,6 +264,9 @@ export default function Home() {
           <Link href="/kat/fr" className="text-brand hover:underline">
             Carte du conflit en Haïti →
           </Link>
+          <Link href="/to-dola" className="text-brand hover:underline">
+            To dola jodi a →
+          </Link>
         </p>
       </section>
 
