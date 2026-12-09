@@ -8,15 +8,29 @@ import { StoreIcon, VerifiedIcon } from "@/components/Icons";
 import SwipeGallery from "@/components/media/SwipeGallery";
 import PageHeader from "@/components/shell/PageHeader";
 import { ProfileSkeleton } from "@/components/Skeleton";
-import { formatPrice } from "@/lib/business";
 import {
   getBusiness,
+  getCommuneNames,
   getBusinessItem,
   getBusinessItems,
   getBusinessSlugs,
 } from "@/lib/data";
+import {
+  areaLabel,
+  formatDelay,
+  formatOfferPrice,
+  macheHref,
+  offerCategory,
+} from "@/lib/mache";
 import { excerpt } from "@/lib/site";
 import { mediaUrl } from "@/lib/storage";
+
+// Codes UN/CEFACT des tarifs (pa èdtan, pa jou, pa mwa) pour schema.org.
+const UNIT_CODES: Record<string, string> = {
+  hour: "HUR",
+  day: "DAY",
+  month: "MON",
+};
 
 export async function generateStaticParams() {
   const slugs = await getBusinessSlugs(20);
@@ -90,6 +104,8 @@ async function ItemView({
   if (!found) notFound();
   const { business: b, item } = found;
   const contact = b.whatsapp || b.phone;
+  const names = await getCommuneNames();
+  const place = names[b.commune_slug] ?? b.commune_slug;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -97,12 +113,32 @@ async function ItemView({
     name: item.name,
     description: item.description ?? undefined,
     image: item.photos.map((p) => mediaUrl(p.path)),
+    category: offerCategory(item.category).label,
+    ...(item.kind === "service"
+      ? {
+          provider: {
+            "@type": b.seller_kind === "person" ? "Person" : "LocalBusiness",
+            name: b.name,
+          },
+          areaServed: item.area === "remote" ? "Haiti" : `${place}, Haiti`,
+        }
+      : {}),
     ...(item.price != null
       ? {
           offers: {
             "@type": "Offer",
             price: item.price,
             priceCurrency: item.currency,
+            ...(UNIT_CODES[item.price_unit]
+              ? {
+                  priceSpecification: {
+                    "@type": "UnitPriceSpecification",
+                    price: item.price,
+                    priceCurrency: item.currency,
+                    unitCode: UNIT_CODES[item.price_unit],
+                  },
+                }
+              : {}),
             availability: item.available
               ? "https://schema.org/InStock"
               : "https://schema.org/OutOfStock",
@@ -142,6 +178,13 @@ async function ItemView({
 
       <div className="px-4 pb-10 pt-4">
         <p className="text-xs font-bold uppercase tracking-wide text-stone-500">
+          <Link
+            href={macheHref(item.category, "")}
+            className="hover:text-brand"
+          >
+            {offerCategory(item.category).label}
+          </Link>
+          {" · "}
           {item.kind === "service" ? "Sèvis" : "Pwodui"}
           {!item.available && (
             <span className="ml-2 text-brand-red">· Pa disponib</span>
@@ -151,8 +194,44 @@ async function ItemView({
           {item.name}
         </h1>
         <p className="mt-2 text-xl font-extrabold text-brand">
-          {formatPrice(item.price, item.currency)}
+          {formatOfferPrice(item)}
         </p>
+
+        <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
+          <div className="rounded-xl bg-stone-50 px-3 py-2">
+            <dt className="text-xs text-stone-500">Ki kote</dt>
+            <dd className="font-semibold text-stone-900">
+              {item.area === "remote" ? (
+                areaLabel(item.area)
+              ) : (
+                <Link
+                  href={macheHref(item.category, b.commune_slug)}
+                  className="hover:text-brand"
+                >
+                  {place}
+                  {item.area !== "local" && ` · ${areaLabel(item.area)}`}
+                </Link>
+              )}
+            </dd>
+          </div>
+          {item.delivery_days !== null && (
+            <div className="rounded-xl bg-stone-50 px-3 py-2">
+              <dt className="text-xs text-stone-500">Delè</dt>
+              <dd className="font-semibold text-stone-900">
+                {formatDelay(item.delivery_days)}
+              </dd>
+            </div>
+          )}
+          {item.availability && (
+            <div className="col-span-2 rounded-xl bg-stone-50 px-3 py-2">
+              <dt className="text-xs text-stone-500">Disponiblite</dt>
+              <dd className="font-semibold text-stone-900">
+                {item.availability}
+              </dd>
+            </div>
+          )}
+        </dl>
+
         {item.description && (
           <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-stone-800">
             {item.description}

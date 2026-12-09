@@ -88,14 +88,22 @@ export type BusinessInput = Pick<
   | "cover_path"
 >;
 
+// Profil vendeur minimal du mache (créé depuis « Pibliye yon òf »).
+export type SellerInput = Pick<
+  Business,
+  "slug" | "name" | "category" | "commune_slug" | "whatsapp" | "seller_kind"
+>;
+
 export async function saveBusiness(
-  input: BusinessInput,
+  input: BusinessInput | SellerInput,
   id?: number,
 ): Promise<Business> {
   const supabase = getSupabase();
+  // Deux formes de saisie : la fiche complète ou le profil vendeur minimal.
+  const values: Partial<Business> = input;
   const query = id
-    ? supabase.from("businesses").update(input).eq("id", id)
-    : supabase.from("businesses").insert(input);
+    ? supabase.from("businesses").update(values).eq("id", id)
+    : supabase.from("businesses").insert(values);
   const { data, error } = await query.select(BUSINESS_FIELDS).single();
   if (error) throw toError(error);
   return data as Business;
@@ -141,6 +149,11 @@ export type ItemInput = Pick<
   | "currency"
   | "photos"
   | "available"
+  | "category"
+  | "price_unit"
+  | "area"
+  | "delivery_days"
+  | "availability"
 >;
 
 export async function saveItem(

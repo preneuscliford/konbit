@@ -11,6 +11,7 @@ import {
   type BusinessItem,
   type FeedBusiness,
 } from "./business";
+import { SELLER_FIELDS, searchTerms, type Offer } from "./mache";
 import { SUPABASE_URL } from "./storage";
 import {
   ARTICLE_FIELDS,
@@ -372,6 +373,67 @@ export async function getBusinesses(
     .limit(60);
   if (error) throw error;
   return (data ?? []) as Business[];
+}
+
+// ─── Mache ─────────────────────────────────────────────────────────────────
+// Offres visibles de vendeurs visibles, filtrées par catégorie, commune du
+// vendeur et mots cherchés (colonne search_text, sans accents). Les offres
+// disponibles d'abord, puis les plus récentes.
+export async function getOffers(
+  filter: { category?: string; commune?: string; q?: string } = {},
+  limit = 48,
+): Promise<Offer[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("businesses");
+  let query = supabase
+    .from("business_items")
+    .select(`${ITEM_FIELDS}, created_at, seller:businesses!inner(${SELLER_FIELDS})`)
+    .eq("status", "visible")
+    .eq("seller.status", "visible");
+  if (filter.category) query = query.eq("category", filter.category);
+  if (filter.commune) query = query.eq("seller.commune_slug", filter.commune);
+  for (const term of searchTerms(filter.q ?? ""))
+    query = query.ilike("search_text", `%${term}%`);
+  const { data, error } = await query
+    .order("available", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as unknown as Offer[];
+}
+
+// Nombre d'offres par catégorie et par « catégorie/commune » : pour afficher
+// les catégories, le plan du site, et ne pas indexer les pages vides.
+export async function getOfferCounts(): Promise<{
+  byCategory: Record<string, number>;
+  byPlace: Record<string, number>;
+}> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("businesses");
+  const { data, error } = await supabase
+    .from("business_items")
+    .select("category, seller:businesses!inner(commune_slug, status)")
+    .eq("status", "visible")
+    .eq("seller.status", "visible")
+    .limit(5000);
+  const byCategory: Record<string, number> = {};
+  if (error) {
+    console.error("getOfferCounts:", error);
+    cacheLife("minutes");
+    return { byCategory, byPlace: {} };
+  }
+  const byPlace: Record<string, number> = {};
+  for (const row of (data ?? []) as unknown as {
+    category: string;
+    seller: { commune_slug: string };
+  }[]) {
+    byCategory[row.category] = (byCategory[row.category] ?? 0) + 1;
+    const key = `${row.category}/${row.seller.commune_slug}`;
+    byPlace[key] = (byPlace[key] ?? 0) + 1;
+  }
+  return { byCategory, byPlace };
 }
 
 export async function getBusinessByOwner(

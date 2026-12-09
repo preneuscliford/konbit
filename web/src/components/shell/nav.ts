@@ -5,7 +5,7 @@ export type NavKey = "feed" | "business" | "map" | "notifications" | "profile";
 
 export const NAV = [
   { key: "feed", label: "Konbit yo", Icon: HomeIcon },
-  { key: "business", label: "Biznis", Icon: StoreIcon },
+  { key: "business", label: "Mache", Icon: StoreIcon },
   { key: "map", label: "Map", Icon: MapIcon },
   { key: "notifications", label: "Notifikasyon", Icon: BellIcon },
   { key: "profile", label: "Pwofil", Icon: UserIcon },
@@ -19,7 +19,7 @@ export function navHref(
   pseudo: string | null | undefined,
 ): string {
   if (key === "feed") return "/konbit";
-  if (key === "business") return "/biznis";
+  if (key === "business") return "/mache";
   if (key === "map") return "/kat";
   if (key === "notifications")
     return pseudo ? "/notifikasyon" : "/konekte?next=%2Fnotifikasyon";
@@ -32,7 +32,11 @@ export function isActive(
   pseudo: string | null | undefined,
 ): boolean {
   if (key === "business")
-    return pathname.startsWith("/biznis") || pathname.startsWith("/b/");
+    return (
+      pathname.startsWith("/mache") ||
+      pathname.startsWith("/biznis") ||
+      pathname.startsWith("/b/")
+    );
   if (key === "feed")
     return pathname === "/konbit" || pathname.startsWith("/k/");
   if (key === "map") return pathname.startsWith("/kat");

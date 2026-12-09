@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
     "/konfidansyalite": ["./content/legal/**/*"],
     "/sekirite-timoun": ["./content/legal/**/*"],
   },
+  // L'annuaire des biznis est devenu le mache (offres de tous les vendeurs).
+  async redirects() {
+    return [{ source: "/biznis", destination: "/mache", permanent: true }];
+  },
   // Photos des konbits et des profils (stockage public Supabase).
   images: {
     // En local, certains réseaux (NAT64 des partages 4G/5G) font passer Supabase

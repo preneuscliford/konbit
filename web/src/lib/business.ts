@@ -43,6 +43,8 @@ export interface Business {
   cover_path: string | null;
   status: "visible" | "hidden" | "removed";
   verified: boolean;
+  // Profil vendeur du mache : endepandan (person) ou biznis.
+  seller_kind: "person" | "business";
   like_count: number;
   repost_count: number;
   created_at: string;
@@ -91,12 +93,18 @@ export interface BusinessItem {
   position: number;
   // J'aime publics (les vues sont privées : item_view_stats).
   like_count: number;
+  // Mache (voir lib/mache.ts).
+  category: string;
+  price_unit: "fixed" | "from" | "hour" | "day" | "month" | "unit";
+  area: "local" | "travel" | "remote" | "delivery";
+  delivery_days: number | null;
+  availability: string | null;
 }
 
 export const BUSINESS_FIELDS =
-  "id, owner_id, slug, name, category, commune_slug, address, description, phone, whatsapp, email, website, hours, logo_path, cover_path, status, verified, like_count, repost_count, created_at, updated_at";
+  "id, owner_id, slug, name, category, commune_slug, address, description, phone, whatsapp, email, website, hours, logo_path, cover_path, status, verified, seller_kind, like_count, repost_count, created_at, updated_at";
 export const ITEM_FIELDS =
-  "id, business_id, kind, name, description, price, currency, photos, available, position, like_count";
+  "id, business_id, kind, name, description, price, currency, photos, available, position, like_count, category, price_unit, area, delivery_days, availability";
 
 export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
 export const PHONE_PATTERN = /^\+?[0-9 ]{7,20}$/;

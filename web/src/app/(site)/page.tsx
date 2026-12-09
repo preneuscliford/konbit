@@ -258,8 +258,8 @@ export default function Home() {
           <Link href="/konbit" className="text-brand hover:underline">
             Konbit an Ayiti →
           </Link>
-          <Link href="/biznis" className="text-brand hover:underline">
-            Biznis ayisyen →
+          <Link href="/mache" className="text-brand hover:underline">
+            Mache : sèvis ak pwodui →
           </Link>
           <Link href="/kat/fr" className="text-brand hover:underline">
             Carte du conflit en Haïti →

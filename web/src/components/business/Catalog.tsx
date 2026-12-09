@@ -7,7 +7,6 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import SwipeGallery from "@/components/media/SwipeGallery";
 import { toast } from "@/components/Toaster";
 import {
-  formatPrice,
   whatsappUrl,
   type Business,
   type BusinessItem,
@@ -23,6 +22,7 @@ import {
   recordItemView,
   type ItemViewStats,
 } from "@/lib/item-social";
+import { formatOfferPrice, offerCategoryFor } from "@/lib/mache";
 import { mediaUrl } from "@/lib/storage";
 import ItemLike from "./ItemLike";
 import ShareButton from "./ShareButton";
@@ -164,6 +164,7 @@ export default function Catalog({
           businessId={business.id}
           userId={userId}
           item={editing === "new" ? null : editing}
+          defaultCategory={offerCategoryFor(business.category)}
           onClose={() => setEditing(null)}
           onSaved={(saved) => {
             setItems((list) =>
@@ -252,7 +253,7 @@ function CatalogCard({
             </p>
           )}
           <p className="mt-2 font-extrabold text-brand">
-            {formatPrice(item.price, item.currency)}
+            {formatOfferPrice(item)}
           </p>
         </Link>
         <div className="-ml-1.5 mt-1 flex items-center justify-between">

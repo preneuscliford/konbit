@@ -206,7 +206,7 @@ export default function BusinessForm({
       await deleteBusiness(existing, items);
       await refreshBusiness([existing.slug]);
       toast("Fich la efase.");
-      router.push("/biznis");
+      router.push("/mache");
     } catch (err) {
       setError(businessErrorMessage(err));
     } finally {

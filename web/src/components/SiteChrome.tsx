@@ -33,6 +33,9 @@ export function Header() {
           <Link href="/konbit" className="hover:text-brand">
             Konbit yo
           </Link>
+          <Link href="/mache" className="hover:text-brand">
+            Mache
+          </Link>
           <Link href="/kat" className="hover:text-brand">
             Map
           </Link>
@@ -122,6 +125,11 @@ export function Footer() {
             <li>
               <Link href="/konbit" className="hover:text-brand">
                 Tout konbit yo
+              </Link>
+            </li>
+            <li>
+              <Link href="/mache" className="hover:text-brand">
+                Mache (sèvis ak pwodui)
               </Link>
             </li>
             <li>
