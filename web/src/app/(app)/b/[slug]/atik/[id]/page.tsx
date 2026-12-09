@@ -61,17 +61,23 @@ export async function generateMetadata({
   const found = await load(params);
   if (!found) return { title: "Atik pa jwenn", robots: { index: false } };
   const { business: b, item } = found;
-  const description = item.description
-    ? excerpt(item.description)
-    : `${item.name} · ${b.name} sou Konbit 509.`;
+  const names = await getCommuneNames();
+  // « Plonbye … – Delmas, Haïti · 1 500 goud » : la ville et le prix dans le
+  // titre, pour la recherche locale.
+  const where =
+    item.area === "remote" ? "Haïti" : `${names[b.commune_slug] ?? b.commune_slug}, Haïti`;
+  const title = `${item.name} – ${where}`;
+  const description = `${formatOfferPrice(item)} · ${b.name}. ${
+    item.description ? excerpt(item.description) : `${offerCategory(item.category).fr} sur Konbit 509.`
+  }`;
   const photo = item.photos[0];
   return {
-    title: `${item.name} · ${b.name}`,
+    title,
     description,
     alternates: { canonical: `/b/${b.slug}/atik/${item.id}` },
     openGraph: {
       type: "website",
-      title: `${item.name} · ${b.name}`,
+      title,
       description,
       images: photo ? [{ url: mediaUrl(photo.path) }] : undefined,
     },
@@ -149,7 +155,7 @@ async function ItemView({
 
   return (
     <>
-      <PageHeader title={item.name} subtitle={b.name} back />
+      <PageHeader title={item.name} subtitle={b.name} back heading={false} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

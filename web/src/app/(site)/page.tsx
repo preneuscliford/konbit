@@ -7,6 +7,7 @@ import { AppButton } from "@/components/SiteChrome";
 import { KonbitSkeleton } from "@/components/Skeleton";
 import JsonLd from "@/components/seo/JsonLd";
 import { getCommuneNames, getRecentKonbits } from "@/lib/data";
+import { OFFER_CATEGORIES } from "@/lib/mache";
 import { siteJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -185,6 +186,45 @@ export default function Home() {
           >
             Wè tout konbit yo →
           </Link>
+        </div>
+      </section>
+
+      {/* Mache : la marketplace (lien fort depuis l'accueil pour Google) */}
+      <section className="bg-surface py-16 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="text-center text-3xl font-extrabold tracking-tight text-stone-900">
+            Mache : marketplace Haïti
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-stone-600">
+            Jwenn yon plonbye, yon kwafè, yon pwofesè oswa yon trètè toupre w,
+            ak pri yo ak kontak WhatsApp dirèk. Achat, vente et services en
+            Haïti, gratuit et sans commission.
+          </p>
+          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2">
+            {OFFER_CATEGORIES.filter((c) => c.value !== "lot").map((c) => (
+              <Link
+                key={c.value}
+                href={`/mache/${c.value}`}
+                className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:border-brand hover:text-brand"
+              >
+                {c.label}
+              </Link>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/mache"
+              className="rounded-full bg-brand px-6 py-3 font-bold text-white hover:opacity-90"
+            >
+              Ale nan mache a →
+            </Link>
+            <Link
+              href="/mache/pibliye"
+              className="rounded-full border border-stone-300 px-6 py-3 font-semibold text-stone-800 hover:border-brand hover:text-brand"
+            >
+              Pibliye yon òf gratis
+            </Link>
+          </div>
         </div>
       </section>
 

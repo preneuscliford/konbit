@@ -13,14 +13,18 @@ export default function PageHeader({
   title,
   subtitle,
   back = false,
+  heading = true,
   children,
 }: {
   title: string;
+  // false : la page porte son propre <h1> (titre plus complet pour Google).
+  heading?: boolean;
   subtitle?: string;
   back?: boolean;
   children?: React.ReactNode;
 }) {
   const router = useRouter();
+  const Title = heading ? "h1" : "p";
 
   return (
     <div className="sticky top-0 z-20 border-b border-stone-200 bg-surface/85 backdrop-blur-md">
@@ -48,9 +52,9 @@ export default function PageHeader({
           </Link>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-extrabold leading-tight text-stone-900">
+          <Title className="truncate text-xl font-extrabold leading-tight text-stone-900">
             {title}
-          </h1>
+          </Title>
           {subtitle && (
             <p className="truncate text-[13px] text-stone-500">{subtitle}</p>
           )}

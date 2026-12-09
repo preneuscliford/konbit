@@ -11,83 +11,120 @@ export const OFFER_CATEGORIES = [
     value: "reparasyon",
     label: "Reparasyon & antretyen",
     seo: "Plonbye, elektrisyen, mekanisyen, frijidè",
+    fr: "Plombier, électricien, mécanicien",
   },
   {
     value: "konstriksyon",
     label: "Konstriksyon & renovasyon",
     seo: "Mason, bòs chapant, pent, karo, fè",
+    fr: "Maçon, menuisier, peintre",
   },
   {
     value: "menaj",
     label: "Menaj & travay lakay",
     seo: "Netwayaj, lesiv, jadinye, gadò timoun",
+    fr: "Ménage, nettoyage, jardinier",
   },
   {
     value: "bote",
     label: "Bote & swen",
     seo: "Kwafè, tres, barbye, manikir, makiyaj",
+    fr: "Coiffure, tresses, manucure",
   },
   {
     value: "mod",
     label: "Mòd, koutiryè & atizana",
     seo: "Koutiryè, rad sou mezi, bijou, atizana",
+    fr: "Couturière, vêtements sur mesure",
   },
   {
     value: "manje",
     label: "Manje & bwason",
     seo: "Trètè, gato, patisri, manje lakay",
+    fr: "Traiteur, gâteaux, pâtisserie",
   },
   {
     value: "evenman",
     label: "Evènman",
     seo: "DJ, fotograf, videyo, dekorasyon, sono",
+    fr: "DJ, photographe, décoration",
   },
   {
     value: "fomasyon",
     label: "Kou & fòmasyon",
     seo: "Leson patikilye, lang, enfòmatik, mizik",
+    fr: "Cours particuliers, formation",
   },
   {
     value: "teknoloji",
     label: "Teknoloji",
     seo: "Reparasyon telefòn ak òdinatè, entènèt, kamera",
+    fr: "Réparation téléphone, ordinateur",
   },
   {
     value: "dijital",
     label: "Grafik, web & maketing",
     seo: "Logo, sit entènèt, rezo sosyal, monte videyo",
+    fr: "Graphiste, logo, site web",
   },
   {
     value: "ekriti",
     label: "Ekriti & tradiksyon",
     seo: "Tradiksyon, redaksyon, CV, dokiman",
+    fr: "Traduction, rédaction, CV",
   },
   {
     value: "transpo",
     label: "Transpò & livrezon",
     seo: "Moto, machin, demenajman, livrezon",
+    fr: "Transport, livraison, déménagement",
   },
   {
     value: "sante",
     label: "Sante & byennèt",
     seo: "Enfimyè, masaj, fizyoterapi, antrenè",
+    fr: "Infirmière, massage, coach",
   },
   {
     value: "biznis",
     label: "Konsèy & sèvis pwofesyonèl",
     seo: "Kontab, avoka, asirans, papye",
+    fr: "Comptable, avocat, assurance",
   },
   {
     value: "komes",
     label: "Pwodui & komès",
     seo: "Rad, soulye, elektwonik, pyès, pwodui lokal",
+    fr: "Achat et vente de produits",
   },
   {
     value: "agrikilti",
     label: "Agrikilti & bèt",
     seo: "Semans, angrè, bèt, veterinè",
+    fr: "Semences, animaux, vétérinaire",
   },
-  { value: "lot", label: "Lòt", seo: "Lòt sèvis ak pwodui" },
+  {
+    value: "lot",
+    label: "Lòt",
+    seo: "Lòt sèvis ak pwodui",
+    fr: "Autres services",
+  },
+] as const;
+
+// Grandes villes mises en avant dans les liens du mache (pages
+// /mache/<kategori>/<komin> que Google découvre ainsi).
+export const TOP_COMMUNES = [
+  "port-au-prince",
+  "delmas",
+  "petion-ville",
+  "carrefour",
+  "tabarre",
+  "croix-des-bouquets",
+  "cap-haitien",
+  "les-cayes",
+  "jacmel",
+  "gonaives",
+  "saint-marc",
 ] as const;
 
 export type OfferCategory = (typeof OFFER_CATEGORIES)[number]["value"];

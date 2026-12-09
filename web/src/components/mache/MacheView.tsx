@@ -12,10 +12,18 @@ export default async function MacheView({
   category = "",
   commune = "",
   q = "",
+  h1,
+  intro,
+  after,
 }: {
   category?: string;
   commune?: string;
   q?: string;
+  // Titre principal de la page (le <h1>, avec les mots cherchés) et
+  // présentation courte ; « after » : liens et FAQ sous la grille.
+  h1: string;
+  intro?: string;
+  after?: React.ReactNode;
 }) {
   const [names, offers] = await Promise.all([
     getCommuneNames(),
@@ -52,6 +60,17 @@ export default async function MacheView({
   return (
     <>
       {offers.length > 0 && !q && <JsonLd data={itemList} />}
+
+      <div className="px-4 pt-4">
+        <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-stone-900">
+          {h1}
+        </h1>
+        {intro && (
+          <p className="mt-1.5 text-[15px] leading-relaxed text-stone-600">
+            {intro}
+          </p>
+        )}
+      </div>
 
       <form action="/mache" className="border-b border-stone-200 px-4 pt-3">
         <label className="flex items-center gap-2 rounded-full border border-stone-300 bg-surface px-4 py-2.5 focus-within:border-brand">
@@ -147,6 +166,8 @@ export default async function MacheView({
           ))}
         </div>
       )}
+
+      {after}
     </>
   );
 }

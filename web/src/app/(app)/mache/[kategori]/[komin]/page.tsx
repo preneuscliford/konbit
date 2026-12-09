@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { MacheLinks } from "@/components/mache/MacheSeo";
 import MacheView from "@/components/mache/MacheView";
 import PageHeader from "@/components/shell/PageHeader";
 import { KonbitSkeleton } from "@/components/Skeleton";
@@ -22,9 +23,11 @@ async function resolve(params: PageProps<"/mache/[kategori]/[komin]">["params"])
   const names = await getCommuneNames();
   const all = kategori === ALL_CATEGORIES;
   if ((!all && !isOfferCategory(kategori)) || !names[komin]) return null;
-  return { category: all ? "" : kategori, commune: komin, place: names[komin] };
+  return { category: all ? "" : kategori, commune: komin, place: names[komin], names };
 }
 
+// « Plombier, électricien, mécanicien à Delmas » : la recherche locale
+// (métier + ville) est celle qui amène des clients.
 export async function generateMetadata({
   params,
 }: PageProps<"/mache/[kategori]/[komin]">): Promise<Metadata> {
@@ -38,11 +41,20 @@ export async function generateMetadata({
         .filter(([k]) => k.endsWith(`/${commune}`))
         .reduce((n, [, v]) => n + v, 0);
   const c = category ? offerCategory(category) : null;
-  const title = c ? `${c.label} nan ${place}` : `Sèvis ak pwodui nan ${place}`;
+  const offers = count > 0 ? `${count} offre${count > 1 ? "s" : ""}` : "Offres";
+  // Titre complet (sans le suffixe du gabarit) : moins de ~60 caractères.
+  const title = c
+    ? `${c.fr} à ${place} | Konbit 509`
+    : `Marketplace ${place}, Haïti : services et produits`;
+  const description = c
+    ? `${c.fr} à ${place}, Haïti : ${offers.toLowerCase()} avec prix et contact WhatsApp direct. ${c.seo} nan ${place}, sou Konbit 509.`
+    : `${offers} à ${place}, Haïti : plombier, coiffeuse, couturière, prof, traiteur… avec prix et contact WhatsApp direct. Sèvis ak pwodui nan ${place}, sou Konbit 509.`;
+  const path = `/mache/${category || ALL_CATEGORIES}/${commune}`;
   return {
-    title,
-    description: `${c ? c.seo : "Plonbye, kwafè, koutiryè, pwofesè, trètè…"} nan ${place}, Ayiti : ${count > 0 ? `${count} òf` : "òf"} ak pri ak kontak WhatsApp dirèk sou Konbit 509.`,
-    alternates: { canonical: `/mache/${category || ALL_CATEGORIES}/${commune}` },
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: { type: "website", url: path, title, description },
     robots: count > 0 ? undefined : { index: false, follow: true },
   };
 }
@@ -65,12 +77,22 @@ export default function PlacePage({ params }: PageProps<"/mache/[kategori]/[komi
 async function Place({ params }: { params: PageProps<"/mache/[kategori]/[komin]">["params"] }) {
   const found = await resolve(params);
   if (!found) notFound();
-  const { category, commune, place } = found;
-  const title = category ? offerCategory(category).label : "Mache";
+  const { category, commune, place, names } = found;
+  const c = category ? offerCategory(category) : null;
   return (
     <>
-      <PageHeader title={title} subtitle={place} back />
-      <MacheView category={category} commune={commune} />
+      <PageHeader title={c ? c.label : "Mache"} subtitle={place} back heading={false} />
+      <MacheView
+        category={category}
+        commune={commune}
+        h1={c ? `${c.label} nan ${place}` : `Sèvis ak pwodui nan ${place}`}
+        intro={
+          c
+            ? `${c.fr} à ${place}, Haïti : prix, disponibilités et contact WhatsApp direct.`
+            : `Marketplace ${place} : tous les services et produits proposés à ${place}, Haïti.`
+        }
+        after={<MacheLinks category={category} names={names} />}
+      />
     </>
   );
 }

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s · Konbit 509",
   },
   description:
-    "Konbit 509, aplikasyon kominote ayisyen an : lanse yon konbit, rasanble moun pou aji ansanm an Ayiti kou nan dyaspora a, jwenn biznis ayisyen. Gratis, an kreyòl ak an fransè.",
+    "Konbit 509, aplikasyon kominote ayisyen an : lanse yon konbit, rasanble moun pou aji ansanm an Ayiti kou nan dyaspora a, jwenn sèvis ak pwodui nan mache a (marketplace Haïti). Gratis, an kreyòl ak an fransè.",
   keywords: KEYWORDS,
   openGraph: {
     siteName: SITE_NAME,
