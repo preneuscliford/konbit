@@ -50,6 +50,9 @@ export function Header() {
           <Link href="/transfe" className="hidden hover:text-brand lg:inline">
             Transfè
           </Link>
+          <Link href="/pouvwa-acha" className="hidden hover:text-brand xl:inline">
+            Pouvwa acha
+          </Link>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Téléphone et tablette : le menu est masqué ; « Konbit yo » (la page
@@ -152,6 +155,11 @@ export function Footer() {
             <li>
               <Link href="/transfe" className="hover:text-brand">
                 Transfè dyaspora a
+              </Link>
+            </li>
+            <li>
+              <Link href="/pouvwa-acha" className="hover:text-brand">
+                Pouvwa acha
               </Link>
             </li>
             <li>

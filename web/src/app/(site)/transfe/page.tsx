@@ -337,6 +337,9 @@ export default async function TransfePage() {
           montre yo. Chif yo la pou enfòmasyon sèlman : se pa yon konsèy finansye ni yon prediksyon.
         </p>
         <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+          <Link href="/pouvwa-acha" className="text-brand hover:underline">
+            Pouvwa acha →
+          </Link>
           <Link href="/to-dola" className="text-brand hover:underline">
             To dola jodi a →
           </Link>

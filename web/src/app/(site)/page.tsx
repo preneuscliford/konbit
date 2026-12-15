@@ -313,6 +313,9 @@ export default function Home() {
           <Link href="/transfe" className="text-brand hover:underline">
             Transfè dyaspora a →
           </Link>
+          <Link href="/pouvwa-acha" className="text-brand hover:underline">
+            Pouvwa acha →
+          </Link>
         </p>
       </section>
 
