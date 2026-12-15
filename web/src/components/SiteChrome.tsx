@@ -29,9 +29,9 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b border-stone-200/80 bg-surface/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Logo />
-        {/* Tablette : les 4 pages principales ; écran large : aussi les pages de
-            données (enflasyon, transfè). Les ancres de l’accueil restent sur l’accueil. */}
-        <nav className="hidden items-center gap-5 whitespace-nowrap text-sm font-semibold text-stone-600 md:flex xl:gap-7">
+        {/* Menu de Konbit. Les pages de données (to dola, enflasyon, transfè,
+            pouvwa acha) ont leur propre menu : une seule entrée « Done » ici. */}
+        <nav className="hidden items-center gap-7 whitespace-nowrap text-sm font-semibold text-stone-600 md:flex">
           <Link href="/konbit" className="hover:text-brand">
             Konbit yo
           </Link>
@@ -41,17 +41,8 @@ export function Header() {
           <Link href="/kat" className="hover:text-brand">
             Map
           </Link>
-          <Link href="/to-dola" className="hover:text-brand">
-            To dola
-          </Link>
-          <Link href="/enflasyon" className="hidden hover:text-brand lg:inline">
-            Enflasyon
-          </Link>
-          <Link href="/transfe" className="hidden hover:text-brand lg:inline">
-            Transfè
-          </Link>
-          <Link href="/pouvwa-acha" className="hidden hover:text-brand xl:inline">
-            Pouvwa acha
+          <Link href="/done" className="hover:text-brand">
+            Done
           </Link>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
@@ -116,7 +107,7 @@ export function AppButton({
 export function Footer() {
   return (
     <footer className="border-t border-stone-200 bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:px-6">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] sm:px-6">
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-stone-500">
@@ -143,6 +134,33 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <a href={playStoreLink("footer")} className="hover:text-brand">
+                Aplikasyon an sou Google Play
+              </a>
+            </li>
+            <li>
+              <a
+                href="mailto:konbit@haitiscope.com"
+                className="hover:text-brand"
+              >
+                Kontakte nou
+              </a>
+            </li>
+            <li>
+              <a href="https://haitiscope.com" className="hover:text-brand">
+                HaitiScope
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div className="text-sm">
+          <p className="font-bold text-stone-900">
+            <Link href="/done" className="hover:text-brand">
+              Done Ayiti
+            </Link>
+          </p>
+          <ul className="mt-3 space-y-2 text-stone-500">
+            <li>
               <Link href="/to-dola" className="hover:text-brand">
                 To dola jodi a
               </Link>
@@ -161,24 +179,6 @@ export function Footer() {
               <Link href="/pouvwa-acha" className="hover:text-brand">
                 Pouvwa acha
               </Link>
-            </li>
-            <li>
-              <a href={playStoreLink("footer")} className="hover:text-brand">
-                Aplikasyon an sou Google Play
-              </a>
-            </li>
-            <li>
-              <a
-                href="mailto:konbit@haitiscope.com"
-                className="hover:text-brand"
-              >
-                Kontakte nou
-              </a>
-            </li>
-            <li>
-              <a href="https://haitiscope.com" className="hover:text-brand">
-                HaitiScope
-              </a>
             </li>
           </ul>
         </div>
