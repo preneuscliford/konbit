@@ -307,6 +307,9 @@ export default function Home() {
           <Link href="/to-dola" className="text-brand hover:underline">
             To dola jodi a →
           </Link>
+          <Link href="/enflasyon" className="text-brand hover:underline">
+            Enflasyon an Ayiti →
+          </Link>
         </p>
       </section>
 

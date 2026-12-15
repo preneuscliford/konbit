@@ -42,6 +42,9 @@ export function Header() {
           <Link href="/to-dola" className="hover:text-brand">
             To dola
           </Link>
+          <Link href="/enflasyon" className="hover:text-brand">
+            Enflasyon
+          </Link>
           <Link href="/#sa-w-ka-fe" className="hover:text-brand">
             Sa w ka fè
           </Link>
@@ -140,6 +143,11 @@ export function Footer() {
             <li>
               <Link href="/to-dola" className="hover:text-brand">
                 To dola jodi a
+              </Link>
+            </li>
+            <li>
+              <Link href="/enflasyon" className="hover:text-brand">
+                Enflasyon an Ayiti
               </Link>
             </li>
             <li>

@@ -39,6 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     { url: `${SITE_URL}/to-dola`, changeFrequency: "hourly", priority: 0.9 },
+    { url: `${SITE_URL}/enflasyon`, changeFrequency: "weekly", priority: 0.8 },
     ...["/kat", "/kat/fr", "/kat/en"].map((p) => ({
       url: `${SITE_URL}${p}`,
       changeFrequency: "weekly" as const,
