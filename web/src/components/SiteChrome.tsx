@@ -29,7 +29,9 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b border-stone-200/80 bg-surface/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Logo />
-        <nav className="hidden items-center gap-7 text-sm font-semibold text-stone-600 md:flex">
+        {/* Tablette : les 4 pages principales ; écran large : aussi les pages de
+            données (enflasyon, transfè). Les ancres de l’accueil restent sur l’accueil. */}
+        <nav className="hidden items-center gap-5 whitespace-nowrap text-sm font-semibold text-stone-600 md:flex xl:gap-7">
           <Link href="/konbit" className="hover:text-brand">
             Konbit yo
           </Link>
@@ -42,14 +44,11 @@ export function Header() {
           <Link href="/to-dola" className="hover:text-brand">
             To dola
           </Link>
-          <Link href="/enflasyon" className="hover:text-brand">
+          <Link href="/enflasyon" className="hidden hover:text-brand lg:inline">
             Enflasyon
           </Link>
-          <Link href="/#sa-w-ka-fe" className="hover:text-brand">
-            Sa w ka fè
-          </Link>
-          <Link href="/#kijan" className="hover:text-brand">
-            Kijan li mache
+          <Link href="/transfe" className="hidden hover:text-brand lg:inline">
+            Transfè
           </Link>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
@@ -148,6 +147,11 @@ export function Footer() {
             <li>
               <Link href="/enflasyon" className="hover:text-brand">
                 Enflasyon an Ayiti
+              </Link>
+            </li>
+            <li>
+              <Link href="/transfe" className="hover:text-brand">
+                Transfè dyaspora a
               </Link>
             </li>
             <li>

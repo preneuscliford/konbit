@@ -323,6 +323,9 @@ export default async function EnflasyonPage() {
           <Link href="/to-dola" className="text-brand hover:underline">
             To dola jodi a →
           </Link>
+          <Link href="/transfe" className="text-brand hover:underline">
+            Transfè dyaspora a →
+          </Link>
           <Link href="/mache" className="text-brand hover:underline">
             Mache : sèvis ak pwodui →
           </Link>

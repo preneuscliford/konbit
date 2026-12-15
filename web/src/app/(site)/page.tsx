@@ -310,6 +310,9 @@ export default function Home() {
           <Link href="/enflasyon" className="text-brand hover:underline">
             Enflasyon an Ayiti →
           </Link>
+          <Link href="/transfe" className="text-brand hover:underline">
+            Transfè dyaspora a →
+          </Link>
         </p>
       </section>
 
