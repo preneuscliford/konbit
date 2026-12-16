@@ -3,6 +3,7 @@ import Link from "next/link";
 import RateChart from "@/components/rates/RateChart";
 import { AppButton } from "@/components/SiteChrome";
 import JsonLd from "@/components/seo/JsonLd";
+import { getBankRatesPage, type BankRatesPage } from "@/lib/banks";
 import { formatKonbitDate } from "@/lib/konbit-time";
 import { formatDay, formatRate, formatShortDay, getRatePage, type DayRate, type RatePage } from "@/lib/rates";
 import { SITE_NAME } from "@/lib/seo";
@@ -32,6 +33,14 @@ const FAQ = [
     a: "Cette page affiche le taux de référence de la Banque de la République d'Haïti (BRH), publié chaque jour, et le taux du marché (meilleure offre de vente de dollars sur Binance P2P), relevé toutes les heures, avec l'historique en graphique. Les données viennent de HaitiScope.",
   },
   {
+    q: "Ki to bank yo ap achte ak vann dola a jodi a ?",
+    a: "Chak jou, Bank Repiblik Dayiti (BRH) pibliye to chak bank komèsyal afiche : BNC, BUH, Capital Bank, Sogebank, Sogebel ak Unibank. « Bank la achte » se sa w resevwa lè w vann dola w ; « bank la vann » se sa w peye pou w achte dola. Tablo a anlè a montre yo, ak dat BRH la.",
+  },
+  {
+    q: "Konbyen yon peso dominiken ye an goud ?",
+    a: "BRH a pa pibliye to peso a. Isit la nou kalkile l : to referans BRH a divize pa to dola Bank Santral Dominikèn (BCRD) pibliye a. Se yon kalkil, se pa yon to ofisyèl : sa w ap jwenn sou mache a ka diferan.",
+  },
+  {
     q: "Kijan pou m resevwa to a chak jou ?",
     a: "Telechaje aplikasyon Konbit 509 la sou Google Play : chak maten, li voye yon notifikasyon ak to mache P2P a ak to BRH a. To a parèt tou chak jou sou paj Facebook Konbit 509 la.",
   },
@@ -41,6 +50,99 @@ function describe(r: RatePage | null): string {
   if (!r) return "To dola jodi a an Ayiti : to referans BRH ak to mache P2P, ak istorik. Taux du dollar en Haïti aujourd'hui.";
   const p2p = r.p2p !== null ? ` Mache P2P : ${formatRate(r.p2p)} goud.` : "";
   return `To referans BRH ${formatDay(r.brhDate, false)} : ${formatRate(r.brh)} goud pou 1 dola.${p2p} Istorik ak graf. Taux du dollar en Haïti aujourd'hui.`;
+}
+
+async function loadBanks(): Promise<BankRatesPage | null> {
+  try {
+    return await getBankRatesPage();
+  } catch {
+    return null;
+  }
+}
+
+function BankRates({ b }: { b: BankRatesPage }) {
+  return (
+    <section className="mx-auto max-w-4xl px-4 pt-10 sm:px-6">
+      <h2 className="text-2xl font-extrabold tracking-tight text-stone-900">To bank yo jodi a</h2>
+      <p className="mt-1 text-stone-600">
+        Goud pou 1 dola, jan chak bank afiche l, {formatDay(b.date, false)}.{" "}
+        <span lang="fr">Taux du dollar par banque.</span>
+      </p>
+      <div className="mt-4 overflow-x-auto rounded-2xl border border-stone-200 bg-surface shadow-sm">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">To achte ak to vann dola chak bank komèsyal, dapre BRH</caption>
+          <thead className="border-b border-stone-200 text-stone-500">
+            <tr>
+              <th scope="col" className="px-4 py-3 font-semibold">Bank</th>
+              <th scope="col" className="px-4 py-3 text-right font-semibold">
+                Bank la achte<span className="block text-xs font-normal">sa w resevwa</span>
+              </th>
+              <th scope="col" className="px-4 py-3 text-right font-semibold">
+                Bank la vann<span className="block text-xs font-normal">sa w peye</span>
+              </th>
+              <th scope="col" className="hidden px-4 py-3 text-right font-semibold sm:table-cell">Depi dènye relve</th>
+            </tr>
+          </thead>
+          <tbody>
+            {b.banks.map((x) => (
+              <tr key={x.slug} className="border-b border-stone-100 last:border-0">
+                <th scope="row" className="whitespace-nowrap px-4 py-2.5 font-semibold text-stone-900">
+                  {x.name}
+                </th>
+                <td className="px-4 py-2.5 text-right tabular-nums text-stone-700">{formatRate(x.buy)}</td>
+                <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-stone-900">{formatRate(x.sell)}</td>
+                <td className="hidden px-4 py-2.5 text-right sm:table-cell">
+                  <Change value={x.sellChange} />
+                </td>
+              </tr>
+            ))}
+            {b.brhRef !== null && (
+              <tr className="bg-stone-50">
+                <th scope="row" className="px-4 py-2.5 font-medium text-stone-600">To referans BRH</th>
+                <td colSpan={2} className="px-4 py-2.5 text-right tabular-nums text-stone-600">
+                  {formatRate(b.brhRef)}
+                </td>
+                <td className="hidden sm:table-cell" />
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-sm text-stone-500">
+        Sous : Bank Repiblik Dayiti (BRH),{" "}
+        <a href="https://www.brh.ht/taux-affiches-par-les-banques-et-les-agents-de-change-2/" className="text-brand hover:underline">
+          to bank yo afiche
+        </a>
+        . Bank yo ka chanje to yo pandan jounen an.
+      </p>
+
+      {b.peso && (
+        <div className="mt-8 rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm sm:p-6">
+          <h3 className="text-lg font-bold text-stone-900">Peso dominiken</h3>
+          <div className="mt-3 flex flex-wrap gap-x-10 gap-y-4">
+            <p>
+              <span className="block text-sm text-stone-500">1 dola ameriken (BCRD)</span>
+              <span className="text-2xl font-extrabold tabular-nums text-stone-900">
+                {formatRate(b.peso.buy)} – {formatRate(b.peso.sell)}
+              </span>{" "}
+              <span className="text-stone-600">peso</span>
+            </p>
+            {b.peso.htgPerPeso !== null && (
+              <p>
+                <span className="block text-sm text-stone-500">1 peso an goud (kalkil)</span>
+                <span className="text-2xl font-extrabold tabular-nums text-stone-900">≈ {formatRate(b.peso.htgPerPeso)}</span>{" "}
+                <span className="text-stone-600">goud</span>
+              </p>
+            )}
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-stone-500">
+            To dola a an peso : Banco Central de la República Dominicana (BCRD), {formatDay(b.peso.date, false)}. To peso a an goud se
+            yon kalkil (to referans BRH ÷ mwayèn to BCRD a), se pa yon to ofisyèl ; sou mache a, li ka diferan.
+          </p>
+        </div>
+      )}
+    </section>
+  );
 }
 
 async function load(): Promise<RatePage | null> {
@@ -64,6 +166,10 @@ export async function generateMetadata(): Promise<Metadata> {
       "taux du dollar Haïti",
       "taux du dollar en Haïti aujourd'hui",
       "taux BRH du jour",
+      "taux du jour Unibank",
+      "taux du jour Sogebank",
+      "taux du jour BNC",
+      "taux dollar en pesos dominicain",
       "dollar gourde",
       "HTG USD",
       "gourde dollar",
@@ -125,7 +231,7 @@ function recentDays(days: DayRate[]) {
 }
 
 export default async function ToDolaPage() {
-  const r = await load();
+  const [r, banks] = await Promise.all([load(), loadBanks()]);
   const change = r && r.brhPrevious !== null ? r.brh - r.brhPrevious : null;
 
   return (
@@ -186,6 +292,8 @@ export default async function ToDolaPage() {
           )}
         </div>
       </section>
+
+      {banks && <BankRates b={banks} />}
 
       {r && (
         <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
