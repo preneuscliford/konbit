@@ -14,6 +14,7 @@ export const DATA_PAGES = [
   { href: "/enflasyon", label: "Enflasyon" },
   { href: "/transfe", label: "Transfè" },
   { href: "/pouvwa-acha", label: "Pouvwa acha" },
+  { href: "/egzamen", label: "Egzamen" },
 ] as const;
 
 export default function DataNav() {

@@ -185,6 +185,11 @@ export function Footer() {
                 Pouvwa acha
               </Link>
             </li>
+            <li>
+              <Link href="/egzamen" className="hover:text-brand">
+                Egzamen leta
+              </Link>
+            </li>
           </ul>
         </div>
         <div className="text-sm">

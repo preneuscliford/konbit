@@ -319,6 +319,9 @@ export default function Home() {
           <Link href="/pouvwa-acha" className="text-brand hover:underline">
             Pouvwa acha →
           </Link>
+          <Link href="/egzamen" className="text-brand hover:underline">
+            Egzamen leta →
+          </Link>
         </p>
       </section>
 

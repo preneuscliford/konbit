@@ -6,6 +6,7 @@ import { dollarPowerChange, getPurchasingPage } from "@/lib/purchasing";
 import { formatDay, formatRate, getRatePage } from "@/lib/rates";
 import { formatDollars, getRemitPage } from "@/lib/remit";
 import { addDays, formatTemp, getAllWeather } from "@/lib/weather";
+import { EXAM_DATES, formatRange, getExamsPage } from "@/lib/exams";
 import { SITE_URL } from "@/lib/site";
 
 // « Done Ayiti » : accueil des pages de données économiques. Un chiffre par
@@ -39,8 +40,9 @@ interface Card {
 }
 
 export default async function DonePage() {
-  const [weather, rates, inflation, remit, power] = await Promise.all([
+  const [weather, exams, rates, inflation, remit, power] = await Promise.all([
     safe(getAllWeather),
+    safe(getExamsPage),
     safe(getRatePage),
     safe(getInflationPage),
     safe(getRemitPage),
@@ -96,6 +98,14 @@ export default async function DonePage() {
       source: "BRH, IHSI",
     },
   ];
+  const nextExam = exams && EXAM_DATES.find((x) => x.kind === "exam" && exams.today <= x.end);
+  cards.push({
+    href: "/egzamen",
+    title: "Egzamen leta",
+    value: nextExam ? formatRange(nextExam.start, nextExam.end) : "—",
+    detail: nextExam ? nextExam.title : "Kalandriye MENFP ak rezilta BUNEXE",
+    source: "MENFP, BUNEXE",
+  });
 
   return (
     <>
