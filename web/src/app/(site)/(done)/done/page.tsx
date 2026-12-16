@@ -5,6 +5,7 @@ import { formatMonth, formatPercent, formatSignedPercent, getInflationPage } fro
 import { dollarPowerChange, getPurchasingPage } from "@/lib/purchasing";
 import { formatDay, formatRate, getRatePage } from "@/lib/rates";
 import { formatDollars, getRemitPage } from "@/lib/remit";
+import { addDays, formatTemp, getAllWeather } from "@/lib/weather";
 import { SITE_URL } from "@/lib/site";
 
 // « Done Ayiti » : accueil des pages de données économiques. Un chiffre par
@@ -13,9 +14,9 @@ import { SITE_URL } from "@/lib/site";
 const PATH = "/done";
 
 export const metadata: Metadata = {
-  title: { absolute: "Données économiques Haïti : dollar, inflation, transferts | Done Ayiti" },
+  title: { absolute: "Données Haïti : météo, dollar, inflation, transferts | Done Ayiti" },
   description:
-    "Done ekonomik Ayiti : to dola BRH ak P2P, enflasyon IHSI, transfè dyaspora a, pouvwa acha. Chif ofisyèl, sous ak dat. Données économiques sur Haïti.",
+    "Done Ayiti : meteo 11 vil ak UHM, to dola BRH ak P2P, enflasyon IHSI, transfè dyaspora a, pouvwa acha. Chif ofisyèl, sous ak dat. Données économiques sur Haïti.",
   alternates: { canonical: PATH },
   keywords: ["done Ayiti", "données économiques Haïti", "statistiques Haïti", "Haiti economic data", "BRH", "IHSI"],
   openGraph: { title: "Done Ayiti", url: PATH, type: "website" },
@@ -38,7 +39,8 @@ interface Card {
 }
 
 export default async function DonePage() {
-  const [rates, inflation, remit, power] = await Promise.all([
+  const [weather, rates, inflation, remit, power] = await Promise.all([
+    safe(getAllWeather),
     safe(getRatePage),
     safe(getInflationPage),
     safe(getRemitPage),
@@ -49,7 +51,17 @@ export default async function DonePage() {
     (m) => m.period === `${Number(power.latest.period.slice(0, 4)) - 1}-${power.latest.period.slice(5)}`,
   );
 
+  const pap = weather?.find((w) => w.city.slug === "port-au-prince");
+  const papTomorrow = pap?.days.find((d) => d.date === addDays(pap.today, 1));
+
   const cards: Card[] = [
+    {
+      href: "/meteo",
+      title: "Meteo",
+      value: papTomorrow ? `${formatTemp(papTomorrow.tempMinC)} – ${formatTemp(papTomorrow.tempMaxC)}` : "—",
+      detail: papTomorrow ? `Demen Pòtoprens · ${weather!.length} vil ak bilten UHM` : "Vijilans UHM ak previzyon 11 vil",
+      source: "UHM, Visual Crossing",
+    },
     {
       href: "/to-dola",
       title: "To dola jodi a",
@@ -104,7 +116,7 @@ export default async function DonePage() {
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 md:py-14">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Done Ayiti</h1>
           <p className="mt-3 max-w-2xl text-white/80">
-            Chif ofisyèl sou ekonomi Ayiti, mete ajou chak jou : to dola a, enflasyon, transfè dyaspora a ak pouvwa acha. Chak chif
+            Chif ofisyèl sou Ayiti, mete ajou chak jou : meteo, to dola a, enflasyon, transfè dyaspora a ak pouvwa acha. Chak chif
             gen sous li ak dat li.{" "}
             <span lang="fr">Données économiques sur Haïti.</span>
           </p>

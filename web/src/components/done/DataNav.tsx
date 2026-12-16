@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 // horizontalement sur téléphone.
 
 export const DATA_PAGES = [
+  { href: "/meteo", label: "Meteo" },
   { href: "/to-dola", label: "To dola" },
   { href: "/enflasyon", label: "Enflasyon" },
   { href: "/transfe", label: "Transfè" },
@@ -40,7 +41,7 @@ export default function DataNav() {
         </Link>
         <span aria-hidden className="mr-1 h-4 w-px shrink-0 bg-white/20" />
         {DATA_PAGES.map((p) => {
-          const active = path === p.href;
+          const active = path === p.href || path.startsWith(`${p.href}/`);
           return (
             <Link
               key={p.href}

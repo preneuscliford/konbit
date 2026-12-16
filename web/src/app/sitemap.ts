@@ -8,6 +8,7 @@ import {
 import { articleHref } from "@/lib/article";
 import { isRichKonbit } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { CITIES } from "@/lib/weather";
 
 // Plan du site pour Google : accueil, konbits récents, fiches business et
 // leurs articles, profils. Les pages de compte (connexion, notifications,
@@ -44,6 +45,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}/mache/${key}`,
       changeFrequency: "daily" as const,
       priority: 0.7,
+    })),
+    { url: `${SITE_URL}/meteo`, changeFrequency: "hourly", priority: 0.9 },
+    ...CITIES.map((c) => ({
+      url: `${SITE_URL}/meteo/${c.slug}`,
+      changeFrequency: "hourly" as const,
+      priority: 0.8,
     })),
     { url: `${SITE_URL}/to-dola`, changeFrequency: "hourly", priority: 0.9 },
     { url: `${SITE_URL}/enflasyon`, changeFrequency: "weekly", priority: 0.8 },
