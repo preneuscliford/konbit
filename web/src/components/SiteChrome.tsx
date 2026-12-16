@@ -161,6 +161,11 @@ export function Footer() {
           </p>
           <ul className="mt-3 space-y-2 text-stone-500">
             <li>
+              <Link href="/meteo" className="hover:text-brand">
+                Meteo Ayiti
+              </Link>
+            </li>
+            <li>
               <Link href="/to-dola" className="hover:text-brand">
                 To dola jodi a
               </Link>
