@@ -17,6 +17,7 @@ import {
   getRecentPseudos,
   profileImageUrl,
 } from "@/lib/data";
+import { isRichKonbit } from "@/lib/seo";
 import { displayName, excerpt, formatDate } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -31,6 +32,13 @@ export async function generateMetadata({
 }: PageProps<"/u/[pseudo]">): Promise<Metadata> {
   const p = await getProfile((await params).pseudo);
   if (!p) return { title: "Kont pa jwenn" };
+  // Profil indexé seulement s'il a du contenu : un post riche ou une fiche
+  // business. Les comptes vides ou de test restent hors de Google.
+  const [posts, business] = await Promise.all([
+    getKonbitsByAuthor(p.id),
+    getBusinessByOwner(p.id),
+  ]);
+  const indexable = !!business || posts.some((k) => !k.is_repost && isRichKonbit(k));
   const name = displayName(p.display_name, p.pseudo);
   const description = p.bio
     ? excerpt(p.bio)
@@ -39,6 +47,7 @@ export async function generateMetadata({
     title: `${name} (@${p.pseudo})`,
     description,
     alternates: { canonical: `/u/${p.pseudo}` },
+    ...(indexable ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       type: "profile",
       title: `${name} sou Konbit 509`,

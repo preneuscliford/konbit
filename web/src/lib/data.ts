@@ -454,18 +454,21 @@ export async function getBusinessByOwner(
 
 export async function getBusinessSlugs(
   limit = 500,
-): Promise<{ slug: string; updated_at: string }[]> {
+): Promise<{ slug: string; updated_at: string; owner_pseudo: string | null }[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("businesses");
   const { data, error } = await supabase
     .from("businesses")
-    .select("slug, updated_at")
+    .select("slug, updated_at, owner:profiles!businesses_owner_id_fkey(pseudo)")
     .eq("status", "visible")
     .order("updated_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []).map(({ owner, ...b }) => ({
+    ...b,
+    owner_pseudo: (Array.isArray(owner) ? owner[0] : owner)?.pseudo ?? null,
+  }));
 }
 
 export async function getProfileById(

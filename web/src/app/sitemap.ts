@@ -6,13 +6,16 @@ import {
   getRecentKonbits,
 } from "@/lib/data";
 import { articleHref } from "@/lib/article";
+import { isRichKonbit } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 // Plan du site pour Google : accueil, konbits récents, fiches business et
 // leurs articles, profils. Les pages de compte (connexion, notifications,
 // modification, administration) n'y sont pas : elles ne sont pas indexées.
-// Seuls les profils qui ont publié y figurent : un profil vide (ou de test)
-// passe pour du contenu pauvre aux yeux de Google.
+// Seuls les posts riches (konbit, article, texte d'au moins quelques phrases)
+// et les profils qui ont un post riche ou une fiche business y figurent, comme
+// pour le noindex des pages /k et /u : trop de pages maigres font baisser tout
+// le site aux yeux de Google.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [konbits, businesses, items, counts] = await Promise.all([
     getRecentKonbits(200),
@@ -20,8 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getItemSitemap(1000),
     getOfferCounts(),
   ]);
+  const rich = konbits.filter((k) => !k.is_repost && isRichKonbit(k));
   const pseudos = [
-    ...new Set(konbits.map((k) => k.author_pseudo).filter((p): p is string => !!p)),
+    ...new Set(
+      [...rich.map((k) => k.author_pseudo), ...businesses.map((b) => b.owner_pseudo)]
+        .filter((p): p is string => !!p),
+    ),
   ];
   return [
     { url: SITE_URL, changeFrequency: "hourly", priority: 1 },
@@ -64,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     // Post avec article : la page de lecture (/atik/…), mieux placée.
-    ...konbits.filter((k) => !k.is_repost).map((k) =>
+    ...rich.map((k) =>
       k.article
         ? {
             url: `${SITE_URL}${articleHref(k.id, k.article.slug)}`,

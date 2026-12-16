@@ -10,6 +10,20 @@ export const SITE_NAME = "Konbit 509";
 
 // Lieu lisible pour un titre : « Okap, Ayiti », ou « Ayiti » pour un post qui
 // vise tout le pays (commune « national », « Tout le territoire »).
+// Un post mérite Google s'il a de quoi répondre à une recherche : un konbit
+// (titre, lieu, dates), un article, ou au moins quelques phrases. Les messages
+// courts (« bonjou », une photo seule) restent visibles mais en noindex :
+// trop de pages maigres font baisser tout le site aux yeux de Google.
+export const RICH_POST_MIN_CHARS = 140;
+
+export function isRichKonbit(
+  k: Pick<Konbit, "kind" | "title" | "starts_at" | "body" | "article">,
+): boolean {
+  if (k.article) return true;
+  if (k.kind === "konbit" && k.title && k.starts_at) return true;
+  return k.body.trim().length >= RICH_POST_MIN_CHARS;
+}
+
 export function placeLabel(communeSlug: string, communeName: string): string {
   return communeSlug === "national" ? "Ayiti" : `${communeName}, Ayiti`;
 }

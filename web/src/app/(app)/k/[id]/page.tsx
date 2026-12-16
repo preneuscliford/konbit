@@ -15,7 +15,7 @@ import {
 } from "@/lib/data";
 import { articleHref } from "@/lib/article";
 import { formatKonbitRange } from "@/lib/konbit-time";
-import { konbitJsonLd, placeLabel } from "@/lib/seo";
+import { isRichKonbit, konbitJsonLd, placeLabel } from "@/lib/seo";
 import { displayName, excerpt } from "@/lib/site";
 
 // Quelques konbits récents sont générés au build ; les autres à la première
@@ -52,9 +52,11 @@ export async function generateMetadata({
   return {
     title: isKonbit
       ? `${k.title} – Konbit nan ${place}`
-      : `${excerpt(k.body, 60)} – ${author}, ${place}`,
+      : `${excerpt(k.body, 60) || "Piblikasyon"} – ${author}, ${place}`,
     description,
     alternates: { canonical: `/k/${k.id}` },
+    // Message court : lisible et partageable, mais hors de Google.
+    ...(isRichKonbit(k) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       type: "article",
       title: isKonbit ? `Konbit : ${k.title}` : `${author} sou Konbit 509`,
